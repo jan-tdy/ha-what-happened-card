@@ -1,4 +1,4 @@
-import { t } from "./strings";
+import { t, type StringKey } from "./strings";
 import type { HomeAssistant, TimelineItem } from "./types";
 
 /**
@@ -109,7 +109,7 @@ export function summarizeChatty(
   return out;
 }
 
-const PLURALS: Record<string, string> = {
+const PLURALS: Record<string, StringKey> = {
   update: "updates",
   light: "lights",
   switch: "switches",
@@ -128,8 +128,10 @@ const PLURALS: Record<string, string> = {
   select: "selects",
 };
 
-function plural(domain: string): string {
-  return PLURALS[domain] ?? `${domain.replace(/_/g, " ")} entities`;
+function plural(domain: string, lang?: string): string {
+  return PLURALS[domain]
+    ? t(PLURALS[domain], lang)
+    : t("{domain} entities", lang, { domain: domain.replace(/_/g, " ") });
 }
 
 function pluralVerb(verb: string): string {
@@ -179,7 +181,7 @@ export function groupBursts(items: TimelineItem[], lang?: string): TimelineItem[
       ...newest,
       key: `burst|${newest.key}`,
       entityId: undefined,
-      name: `${distinct.size} ${plural(newest.domain)}`,
+      name: `${distinct.size} ${plural(newest.domain, lang)}`,
       verb: pluralVerb(newest.verb),
       details: [
         names.length > 6

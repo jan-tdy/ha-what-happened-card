@@ -1,4 +1,5 @@
 import { ACTOR_ICONS, stateColor } from "./appearance";
+import { t } from "./strings";
 import type { ActionEvent } from "./trace";
 import type { Actor, AutomationRuns, HomeAssistant, TimelineItem } from "./types";
 
@@ -28,6 +29,7 @@ function actionItem(
   by?: Actor,
 ): TimelineItem {
   const say = action.kind === "say";
+  const lang = hass.locale?.language;
   return {
     key: `action|${run.key}|${index}`,
     when: run.when,
@@ -36,11 +38,13 @@ function actionItem(
     name: say
       ? action.speakers.length
         ? names(hass, action.speakers)
-        : "Speaker"
-      : "Notification",
+        : t("Speaker", lang)
+      : t("Notification", lang),
     verb: say
-      ? `said “${action.text}”`
-      : `sent “${action.title ? `${action.title}: ` : ""}${action.text}”`,
+      ? t("said “{text}”", lang, { text: action.text })
+      : t("sent “{text}”", lang, {
+          text: `${action.title ? `${action.title}: ` : ""}${action.text}`,
+        }),
     tone: "active",
     icon: say ? "mdi:bullhorn" : "mdi:bell-ring",
     fixedIcon: true,

@@ -14,6 +14,7 @@ import {
 import { groupBursts, hideGroupMembers, summarizeChatty } from "./noise";
 import { applyColors } from "./colors";
 import { groupEffects } from "./effects";
+import { t } from "./strings";
 import { foldTrackers, smartFilteringOn } from "./people";
 import { dayKey, formatDayLabel } from "./format";
 import { describeState } from "./state-message";
@@ -609,12 +610,12 @@ export function buildTimeline(
   return groups;
 }
 
-export function plainSentence(item: TimelineItem): string {
+export function plainSentence(item: TimelineItem, lang?: string): string {
   let text = item.text ?? `${item.name} ${item.verb}`;
-  if (item.count > 1) text += ` ${item.count} times`;
+  if (item.count > 1) text += ` ${t("{count} times", lang, { count: item.count })}`;
   const cause = item.cause;
-  if (cause?.actor) text += ` by ${cause.actor.name}`;
-  if (cause?.trigger) text += `, triggered by ${cause.trigger}`;
+  if (cause?.actor) text += ` ${t("by", lang)} ${cause.actor.name}`;
+  if (cause?.trigger) text += `, ${t("triggered by", lang)} ${cause.trigger}`;
   if (item.details?.length) text += ` (${item.details.join(", ")})`;
   if (item.effects?.length)
     text += `. ${item.effects.map((e) => `${e.name} ${e.verb}`).join(". ")}`;

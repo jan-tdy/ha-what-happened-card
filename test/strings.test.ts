@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { en, registerStrings, t } from "../src/strings";
+import { en, es, registerStrings, t } from "../src/strings";
 
 describe("t", () => {
   it("reads English by default and substitutes {vars}", () => {
@@ -22,5 +22,12 @@ describe("t", () => {
   it("is unaffected by region subtags (sk-SK behaves like sk)", () => {
     registerStrings("sk", { "was opened": "bolo otvorené" });
     expect(t("was opened", "sk-SK")).toBe("bolo otvorené");
+  });
+
+  it("covers every key and keeps every placeholder in Spanish", () => {
+    const vars = (text: string) => [...text.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
+    expect(Object.keys(es).sort()).toEqual(Object.keys(en).sort());
+    for (const [key, text] of Object.entries(es)) expect(vars(text), key).toEqual(vars(key));
+    expect(t("was turned on", "es-419")).toBe("se encendió");
   });
 });
