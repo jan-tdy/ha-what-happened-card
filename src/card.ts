@@ -2,6 +2,7 @@ import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
+import { MAX_BUFFER, ingestEntries, trimNewest } from "./buffer";
 import { formatDateTime, formatRelative, formatTime } from "./format";
 import { subscribeLogbook } from "./logbook";
 import { t } from "./strings";
@@ -9,14 +10,7 @@ import { TraceCache, extractActions, type ActionEvent } from "./trace";
 import { findTapoVacuums, vacuumItems, type HistoryRun, type VacuumData } from "./vacuum";
 import { cardStyles } from "./styles";
 import { hasTarget, resolveTargetEntities } from "./targets";
-import {
-  DEFAULTS,
-  buildTimeline,
-  effectiveHours,
-  entryKey,
-  passesFilters,
-  plainSentence,
-} from "./timeline";
+import { DEFAULTS, buildTimeline, effectiveHours, plainSentence } from "./timeline";
 import type {
   Actor,
   DayGroup,
@@ -26,7 +20,6 @@ import type {
   WhatHappenedConfig,
 } from "./types";
 
-const MAX_BUFFER = 3000;
 const TICK_MS = 60_000;
 
 @customElement("what-happened-card")
@@ -51,6 +44,8 @@ export class WhatHappenedCard extends LitElement {
 
   private _hass?: HomeAssistant;
   private _entries = new Map<string, LogbookEntry>();
+  /** Not meaningful alone, but may head an automation they started (see `ingestEntries`). */
+  private _soft = new Map<string, LogbookEntry>();
   private _allowed?: Set<string>;
   private _subKey?: string;
   private _unsub?: () => void;
@@ -236,6 +231,7 @@ export class WhatHappenedCard extends LitElement {
     this._allowed = allowed;
     this._unsubscribe();
     this._entries.clear();
+    this._soft.clear();
     this._error = undefined;
 
     if (allowed && allowed.size === 0) {
@@ -254,11 +250,8 @@ export class WhatHappenedCard extends LitElement {
         // Unavailable/unknown stay in the buffer: the timeline needs them to recognize a
         // return to the previous state, and hides them itself.
         const cfg = this._config;
-        for (const event of events) {
-          if (cfg && !passesFilters(event, cfg, this._allowed, this._hass, false, true)) continue;
-          this._entries.set(entryKey(event), event);
-        }
-        if (this._entries.size > MAX_BUFFER) this._trimBuffer();
+        if (cfg) ingestEntries(events, cfg, this._allowed, this._hass, this._entries, this._soft);
+        trimNewest(this._entries, MAX_BUFFER);
         this._loading = false;
         this._scheduleRecompute();
       },
@@ -276,11 +269,6 @@ export class WhatHappenedCard extends LitElement {
       });
   }
 
-  private _trimBuffer(): void {
-    const sorted = [...this._entries.entries()].sort((a, b) => b[1].when - a[1].when);
-    this._entries = new Map(sorted.slice(0, MAX_BUFFER));
-  }
-
   private _scheduleRecompute(): void {
     window.clearTimeout(this._recomputeTimer);
     this._recomputeTimer = window.setTimeout(() => this._recompute(), 50);
@@ -292,7 +280,7 @@ export class WhatHappenedCard extends LitElement {
     this._traceBudget = 40;
     const groups = buildTimeline(
       this._hass,
-      this._entries.values(),
+      [...this._entries.values(), ...this._soft.values()],
       this._config,
       this._now,
       this._allowed,
