@@ -658,17 +658,496 @@ var Xe = "important", Ze = " !" + Xe, Qe = Je(class extends Ye {
 		return P;
 	}
 });
-// src/strings.ts
+// src/targets.ts
+function H(e) {
+	return e == null ? [] : Array.isArray(e) ? e : [e];
+}
 function $e(e) {
+	return e ? Object.values(e).some((e) => H(e).length > 0) : !1;
+}
+function et(e, t) {
+	let n = /* @__PURE__ */ new Set(), r = e.entities ?? {}, i = e.devices ?? {}, a = e.areas ?? {}, o = new Set(H(t.area_id));
+	for (let e of H(t.floor_id)) for (let t of Object.values(a)) t.floor_id === e && o.add(t.area_id);
+	let s = new Set(H(t.device_id)), c = new Set(H(t.label_id));
+	for (let e of H(t.entity_id)) n.add(e);
+	for (let e of Object.values(r)) {
+		let t = e.device_id ? i[e.device_id] : void 0, r = e.area_id ?? t?.area_id ?? void 0;
+		r && o.has(r) && n.add(e.entity_id), e.device_id && s.has(e.device_id) && n.add(e.entity_id), e.labels?.some((e) => c.has(e)) && n.add(e.entity_id), t?.labels?.some((e) => c.has(e)) && n.add(e.entity_id);
+	}
+	return n;
+}
+// src/relevance.ts
+function U(e, t) {
+	let n = lt.get(e);
+	if (n && n.entities === t?.entities && n.devices === t?.devices) return n.ids;
+	let r = new Set([e.target?.entity_id ?? [], e.also_show_entities ?? []].flat());
+	if (t && e.also_show_labels?.length) for (let n of et(t, { label_id: e.also_show_labels })) r.add(n);
+	return lt.set(e, {
+		entities: t?.entities,
+		devices: t?.devices,
+		ids: r
+	}), r;
+}
+function tt(e, t, n) {
+	if (!e.hide_devices?.length) return !1;
+	let r = t?.entities?.[n]?.device_id;
+	return !r || !e.hide_devices.includes(r) ? !1 : !U(e, t).has(n);
+}
+function nt(e) {
+	let t = e.domain ?? e.entity_id?.split(".")[0];
+	return (t === "automation" || t === "script") && e.state === void 0 && e.message !== void 0;
+}
+function rt(e) {
+	return !!(e.context_user_id || e.context_event_type || e.context_entity_id || e.context_name || e.context_service);
+}
+function it(e, t, n) {
+	let r = e.domain ?? e.entity_id?.split(".")[0] ?? "homeassistant";
+	if (e.entity_id && U(t, n).has(e.entity_id) || t.also_show_domains?.includes(r) || t.include_domains?.length || nt(e)) return !0;
+	if (ot.has(r)) return !!e.context_user_id;
+	if (r === "binary_sensor") {
+		let t = e.entity_id && n?.states[e.entity_id]?.attributes.device_class;
+		return t ? st.has(t) : rt(e);
+	}
+	return at.has(r);
+}
+var at, ot, st, ct, lt, ut = t((() => {
+	at = /* @__PURE__ */ new Set([
+		"light",
+		"switch",
+		"fan",
+		"cover",
+		"lock",
+		"climate",
+		"humidifier",
+		"water_heater",
+		"valve",
+		"siren",
+		"alarm_control_panel",
+		"media_player",
+		"vacuum",
+		"lawn_mower",
+		"person",
+		"device_tracker",
+		"scene",
+		"event",
+		"doorbell",
+		"homeassistant"
+	]), ot = /* @__PURE__ */ new Set([
+		"input_boolean",
+		"input_select",
+		"input_number",
+		"input_text",
+		"input_datetime",
+		"input_button",
+		"button",
+		"counter",
+		"timer",
+		"group",
+		"remote",
+		"automation",
+		"script"
+	]), st = /* @__PURE__ */ new Set([
+		"door",
+		"garage_door",
+		"opening",
+		"window",
+		"lock",
+		"motion",
+		"moving",
+		"occupancy",
+		"presence",
+		"smoke",
+		"gas",
+		"carbon_monoxide",
+		"moisture",
+		"problem",
+		"safety",
+		"tamper",
+		"vibration",
+		"sound",
+		"plug"
+	]), ct = /* @__PURE__ */ new Set([
+		"person",
+		"device_tracker",
+		"homeassistant"
+	]), lt = /* @__PURE__ */ new WeakMap();
+}));
+// src/people.ts
+function W(e) {
+	return (e.activity ?? "meaningful") === "meaningful" && !e.include_domains?.length;
+}
+function dt(e, t, n) {
+	if (!W(n)) return t;
+	let r = U(n, e);
+	for (let n of t) {
+		if (n.domain !== "person" || !n.entityId) continue;
+		let r = e.states[n.entityId]?.attributes.device_trackers;
+		if (!Array.isArray(r)) continue;
+		let i = t.find((e) => e.domain === "device_tracker" && e.entityId && r.includes(e.entityId) && e.verb === n.verb && Math.abs(e.when - n.when) <= ft);
+		i && !n.cause?.actor && (n.cause = {
+			trigger: `device ${i.name}`,
+			triggerEntityId: i.entityId
+		});
+	}
+	return t.filter((e) => !(e.domain === "device_tracker" && !(e.entityId && r.has(e.entityId))));
+}
+var ft, pt = t((() => {
+	ut(), ft = 6e4;
+}));
+// src/context.ts
+function mt(e, t) {
+	return t.replace(wt, (t) => e.states[t]?.attributes.friendly_name ?? t);
+}
+function ht(e, t) {
+	for (let [n, r] of Object.entries(e.states)) if (n.startsWith("person.") && r.attributes.user_id === t) return {
+		entityId: n,
+		name: r.attributes.friendly_name ?? n,
+		picture: r.attributes.entity_picture
+	};
+}
+function gt(e) {
+	if (e) return e.match(/\b[a-z_]+\.[a-z0-9_]+\b/)?.[0];
+}
+function _t(e) {
+	if (e.context_source) return e.context_source;
+	if (e.context_message?.startsWith("triggered by ")) return e.context_message.slice(13);
+}
+function vt(e) {
+	return e.replace(/event 'automation_triggered'/g, "another automation");
+}
+function yt(e, t) {
+	let n = t.context_source;
+	return !n && t.context_message?.startsWith("triggered by ") && (n = t.context_message.slice(13)), n ? vt(mt(e, n)) : void 0;
+}
+function bt(e, t) {
+	let n = ht(e, t);
+	return n ? {
+		kind: "user",
+		name: n.name,
+		entityId: n.entityId,
+		picture: n.picture
+	} : e.user && e.user.id === t ? {
+		kind: "user",
+		name: e.user.name
+	} : {
+		kind: "user",
+		name: "A user"
+	};
+}
+function xt(e, t, n) {
+	return (t ? e.states[t]?.attributes.friendly_name : void 0) ?? n ?? t ?? "Unknown";
+}
+function St(e, t) {
+	let n = t.context_event_type;
+	if (n === "automation_triggered" || n === "script_started") return {
+		actor: {
+			kind: n === "automation_triggered" ? "automation" : "script",
+			name: xt(e, t.context_entity_id, t.context_name ?? t.context_entity_id_name),
+			entityId: t.context_entity_id
+		},
+		trigger: yt(e, t),
+		triggerEntityId: gt(_t(t))
+	};
+	if (t.context_user_id) {
+		let n = bt(e, t.context_user_id);
+		return t.context_domain && t.context_service && (n.detail = `${t.context_domain}.${t.context_service}`), { actor: n };
+	}
+	if (n === "call_service" && t.context_domain && t.context_service) {
+		let e = `${t.context_domain}.${t.context_service}`;
+		return t.context_domain === "scene" ? { actor: {
+			kind: "scene",
+			name: "A scene",
+			detail: e
+		} } : { actor: {
+			kind: "service",
+			name: e,
+			detail: e
+		} };
+	}
+	if (n === "logbook_entry" && t.context_name) return { actor: {
+		kind: "other",
+		name: t.context_name
+	} };
+	if (t.context_entity_id) return { actor: {
+		kind: "entity",
+		name: xt(e, t.context_entity_id, t.context_entity_id_name),
+		entityId: t.context_entity_id,
+		detail: t.context_message
+	} };
+	if (t.context_name) return { actor: {
+		kind: "other",
+		name: t.context_name
+	} };
+}
+function Ct(e, t) {
+	let n = t.source ?? (t.message?.startsWith("triggered by ") ? t.message.slice(13) : void 0);
+	return n ? vt(mt(e, n)) : void 0;
+}
+var wt, Tt = t((() => {
+	wt = /\b([a-z_]+)\.([a-z0-9_]+)\b/g;
+}));
+// src/appearance.ts
+function Et(e, t) {
+	return t || (e === "homeassistant" ? "mdi:home-assistant" : Dt);
+}
+function G(e, t, n, r, i) {
+	let a = "var(--state-icon-color, var(--primary-text-color))";
+	if (i && e === "vacuum" && r !== "alert" && r !== "unavailable") {
+		let e = "var(--state-vacuum-active-color, var(--teal-color, #009688))";
+		return n ? `var(--state-vacuum-${n}-color, ${e})` : e;
+	}
+	if (!i) return r === "unavailable" ? "var(--state-unavailable-color)" : a;
+	switch (r) {
+		case "unavailable": return "var(--state-unavailable-color, var(--disabled-text-color))";
+		case "alert": return "var(--error-color)";
+		case "inactive": return `var(--state-${e}-inactive-color, var(--state-inactive-color, ${a}))`;
+		case "active": {
+			let r = `var(--state-${e}-active-color, var(--state-active-color, ${a}))`, i = n ? `var(--state-${e}-${n}-color, ${r})` : r;
+			return t && n ? `var(--state-${e}-${t}-${n}-color, ${i})` : i;
+		}
+		default: return a;
+	}
+}
+var Dt, Ot, kt, At = t((() => {
+	Dt = "mdi:information-outline", Ot = {
+		user: "mdi:account",
+		automation: "mdi:robot",
+		script: "mdi:script-text",
+		scene: "mdi:palette",
+		service: "mdi:cog-play",
+		entity: "mdi:circle-medium",
+		other: "mdi:information-outline"
+	}, kt = "var(--error-color)";
+}));
+// src/runs.ts
+function jt(e, t) {
+	return t.map((t) => e.states[t]?.attributes.friendly_name ?? t).join(", ");
+}
+function Mt(e, t, n, r, i, a, o) {
+	let s = r.kind === "say";
+	return {
+		key: `action|${t.key}|${i}`,
+		when: t.when,
+		entityId: s ? r.speakers[0] : void 0,
+		domain: s ? "media_player" : "notify",
+		name: s ? r.speakers.length ? jt(e, r.speakers) : "Speaker" : "Notification",
+		verb: s ? `said “${r.text}”` : `sent “${r.title ? `${r.title}: ` : ""}${r.text}”`,
+		tone: "active",
+		icon: s ? "mdi:bullhorn" : "mdi:bell-ring",
+		fixedIcon: !0,
+		isPerson: !1,
+		isRun: !1,
+		count: 1,
+		rich: !0,
+		cause: {
+			actor: n,
+			by: o,
+			trigger: t.cause?.trigger,
+			triggerEntityId: t.cause?.triggerEntityId
+		},
+		accent: G("media_player", void 0, "playing", "active", a)
+	};
+}
+function Nt(e, t, n, r, i, a = /* @__PURE__ */ new Set()) {
+	let o = /* @__PURE__ */ new Set(), s = [];
+	for (let c of t) {
+		if (!c.isRun || c.rich || (n !== "all" && !(c.entityId && a.has(c.entityId)) && o.add(c), n === "none" || !i)) continue;
+		let l = i(c) ?? [], u = c.domain === "script" ? "script" : "automation", d = {
+			kind: u,
+			name: c.name,
+			entityId: c.entityId,
+			icon: Ot[u]
+		}, f = c.cause?.actor?.kind === "user" ? c.cause.actor : void 0, p = f ? d : c.cause?.actor ?? d, m = /* @__PURE__ */ new Set([c.entityId, p.entityId]);
+		l.forEach((n, i) => {
+			s.push(Mt(e, c, p, n, i, r, f));
+			for (let e of t) e !== c && e.entityId && n.speakers.includes(e.entityId) && m.has(e.cause?.actor?.entityId) && Math.abs(e.when - c.when) <= Pt && o.add(e);
+		});
+	}
+	return [...t.filter((e) => !o.has(e)), ...s];
+}
+var Pt, Ft = t((() => {
+	At(), Pt = 9e4;
+}));
+// src/vacuum.ts
+function It(e) {
+	return Object.values(e.entities ?? {}).filter((e) => e.platform === "tapo_rv30" && e.entity_id.startsWith("vacuum.")).map((e) => e.entity_id);
+}
+function Lt(e) {
+	let t = e.match(/^(You started|Started) cleaning (.+?)\.(?: (.+))?$/s);
+	return t ? {
+		byUser: t[1] === "You started",
+		names: t[2],
+		why: t[3]?.replace(/\.$/, "")
+	} : { byUser: e.startsWith("You") };
+}
+function Rt(e, t, n) {
+	let r;
+	for (let i of e) {
+		if (i.kind !== "start" || n.has(i)) continue;
+		let e = Math.abs(i.ts - t);
+		e <= Jt && (!r || e < Math.abs(r.ts - t)) && (r = i);
+	}
+	return r;
+}
+function zt(e) {
+	let t = e.match(/^(.+?) came home: (.*?)\.?$/s);
+	return t ? {
+		people: t[1],
+		note: t[2]
+	} : void 0;
+}
+function Bt(e, t) {
+	let n = t.split(/, | and /).map((e) => e.trim()), r = n.length === 1 ? Object.values(e.states).find((e) => e.entity_id.startsWith("person.") && e.attributes.friendly_name === n[0]) : void 0;
+	return {
+		kind: "user",
+		name: t,
+		entityId: r?.entity_id,
+		picture: r?.attributes.entity_picture
+	};
+}
+function Vt() {
+	return {
+		kind: "other",
+		name: "Cleaning planner",
+		icon: "mdi:calendar-clock"
+	};
+}
+function Ht(e) {
+	return {
+		kind: "user",
+		name: e.user?.name ?? "You"
+	};
+}
+function Ut(e) {
+	let t = [];
+	return e.minutes != null && t.push(`${e.minutes} min`), e.area != null && t.push(`${e.area} m²`), e.emptied_bin && t.push("bin emptied"), t;
+}
+function Wt(e, t, n) {
+	let r = e.states[t.entityId]?.attributes.friendly_name ?? t.entityId, i = n.state_color ?? !0, a = [], o = /* @__PURE__ */ new Set(), s = {
+		entityId: t.entityId,
+		domain: "vacuum",
+		name: r,
+		isPerson: !1,
+		isRun: !1,
+		count: 1,
+		rich: !0,
+		fixedIcon: !0
+	};
+	for (let n of t.runs) {
+		let r = Rt(t.log, n.started, o);
+		r && o.add(r);
+		let c = r ? Lt(r.text) : void 0, l = !!n.error, u;
+		r && c ? u = {
+			actor: c.byUser ? Ht(e) : Vt(),
+			trigger: c.why
+		} : n.start_type != null && Gt[n.start_type] && (u = { actor: {
+			kind: "other",
+			name: Gt[n.start_type],
+			icon: "mdi:gesture-tap"
+		} }), a.push({
+			...s,
+			key: `vac|${t.entityId}|start|${n.started}`,
+			when: n.started * 1e3,
+			verb: c?.names ? `started cleaning ${c.names}` : "started cleaning",
+			tone: "active",
+			phase: "start",
+			icon: "mdi:robot-vacuum",
+			details: n.rule_name ? [`preset “${n.rule_name}”`] : void 0,
+			cause: u,
+			accent: G("vacuum", void 0, "cleaning", "active", i)
+		});
+		let d = (n.started + (n.minutes ?? 0) * 60) * 1e3;
+		a.push({
+			...s,
+			key: `vac|${t.entityId}|finish|${n.started}`,
+			when: Math.max(d, n.started * 1e3 + 1e3),
+			verb: l ? `stopped with error ${n.error}` : c?.names ? `finished cleaning ${c.names}` : "finished cleaning",
+			tone: l ? "alert" : "inactive",
+			phase: "finish",
+			icon: l ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
+			details: Ut(n),
+			accent: l ? kt : G("vacuum", void 0, "docked", "inactive", i)
+		});
+	}
+	let c = t.log.filter((e) => e.kind === "return"), l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Set();
+	for (let e of t.log.filter((e) => e.kind === "docked")) {
+		let t = c.find((t) => !u.has(t) && t.ts <= e.ts && e.ts - t.ts <= 1800);
+		t && (l.set(e, t), u.add(t));
+	}
+	let d = new Set(t.runs.map((e) => e.started));
+	for (let n of t.log) {
+		if (!qt.has(n.kind) || o.has(n) || n.kind === "done" && t.runs.length > 0 || n.kind === "start" && [...d].some((e) => Math.abs(e - n.ts) <= Jt) || u.has(n)) continue;
+		let r = n.kind === "start" ? Lt(n.text) : void 0, c = n.kind === "docked" ? l.get(n) : void 0, f = c ? zt(c.text) : void 0;
+		if (f) {
+			a.push({
+				...s,
+				key: `vac|${t.entityId}|log|${n.ts}|docked`,
+				when: n.ts * 1e3,
+				verb: "was sent home",
+				tone: "neutral",
+				icon: "mdi:robot-vacuum",
+				details: [f.note.charAt(0).toUpperCase() + f.note.slice(1)],
+				cause: {
+					actor: Bt(e, f.people),
+					trigger: "coming home"
+				},
+				accent: G("vacuum", void 0, "docked", "inactive", i)
+			});
+			continue;
+		}
+		let p = n.kind === "error" ? "alert" : n.kind === "start" ? "active" : "neutral";
+		a.push({
+			...s,
+			key: `vac|${t.entityId}|log|${n.ts}|${n.kind}`,
+			when: n.ts * 1e3,
+			verb: r?.names ? `started cleaning ${r.names}` : "",
+			text: r?.names ? void 0 : n.text.replace(/\.$/, ""),
+			tone: p,
+			phase: n.kind === "start" ? "start" : n.kind === "done" ? "finish" : void 0,
+			icon: n.kind === "error" ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
+			cause: {
+				actor: r?.byUser ? Ht(e) : Vt(),
+				trigger: r?.why
+			},
+			accent: p === "alert" ? kt : G("vacuum", void 0, "cleaning", p === "active" ? "active" : "neutral", i)
+		});
+	}
+	return a;
+}
+var Gt, Kt, qt, Jt, Yt = t((() => {
+	At(), Gt = {
+		0: "the robot button",
+		1: "the Tapo app",
+		2: "Alexa",
+		3: "Google Assistant",
+		4: "the robot's schedule",
+		5: "an automation",
+		6: "IFTTT",
+		7: "Alice"
+	}, Kt = {
+		cleaning: "start",
+		docked: "finish"
+	}, qt = /* @__PURE__ */ new Set([
+		"start",
+		"done",
+		"override",
+		"return",
+		"docked",
+		"skip",
+		"error"
+	]), Jt = 300;
+}));
+// src/strings.ts
+function Xt(e) {
 	return (e ?? "en").split("-")[0].toLowerCase();
 }
-function H(e, t, n) {
-	let r = rt[$e(t)]?.[e] ?? et[e] ?? e;
+function K(e, t, n) {
+	let r = Qt[Xt(t)]?.[e] ?? Zt[e] ?? e;
 	if (n) for (let [e, t] of Object.entries(n)) r = r.split(`{${e}}`).join(String(t));
 	return r;
 }
-var et, tt, nt, rt, U = t((() => {
-	et = {
+var Zt, Qt, $t = t((() => {
+	Zt = {
 		"was opened": "was opened",
 		"was closed": "was closed",
 		"was unlocked": "was unlocked",
@@ -773,375 +1252,131 @@ var et, tt, nt, rt, U = t((() => {
 		"latest: {verb}": "latest: {verb}",
 		"{shown} and {more} more": "{shown} and {more} more",
 		"just now": "just now",
-		"{count} changes in the last {minutes} min": "{count} changes in the last {minutes} min",
-		ran: "ran",
-		"said “{text}”": "said “{text}”",
-		"sent “{text}”": "sent “{text}”",
-		Speaker: "Speaker",
-		Notification: "Notification",
-		"A user": "A user",
-		"A scene": "A scene",
-		"another automation": "another automation",
-		by: "by",
-		via: "via",
-		"triggered by": "triggered by",
-		"{count} times": "{count} times",
-		"Loading…": "Loading…",
-		"No activity in the last hour": "No activity in the last hour",
-		"No activity in the last {n} hours": "No activity in the last {n} hours",
-		"No activity in the last {n} days": "No activity in the last {n} days",
-		updates: "updates",
-		lights: "lights",
-		switches: "switches",
-		sensors: "sensors",
-		covers: "covers",
-		fans: "fans",
-		locks: "locks",
-		thermostats: "thermostats",
-		"media players": "media players",
-		toggles: "toggles",
-		automations: "automations",
-		scripts: "scripts",
-		buttons: "buttons",
-		numbers: "numbers",
-		selects: "selects",
-		"{domain} entities": "{domain} entities"
-	}, tt = {
-		"was opened": "wurde geöffnet",
-		"was closed": "wurde geschlossen",
-		"was unlocked": "wurde entriegelt",
-		"was locked": "wurde verriegelt",
-		"detected motion": "Bewegung erkannt",
-		"motion cleared": "Keine Bewegung erkannt",
-		"started moving": "hat sich in Bewegung gesetzt",
-		"stopped moving": "hat die Bewegung beendet",
-		"detected occupancy": "Belegung erkannt",
-		"occupancy cleared": "Frei",
-		"detected presence": "Anwesenheit erkannt",
-		"presence cleared": "Abwesend",
-		"detected smoke": "Rauch erkannt",
-		"smoke cleared": "Kein Rauch erkannt",
-		"detected gas": "Gas erkannt",
-		"gas cleared": "Kein Gas erkannt",
-		"detected carbon monoxide": "Kohlenmonoxid erkannt",
-		"carbon monoxide cleared": "Kein Kohlenmonoxid erkannt",
-		"detected moisture": "Feuchtigkeit erkannt",
-		"became dry": "Trocken",
-		"reported a problem": "Problem erkannt",
-		"problem resolved": "Problem behoben",
-		"is unsafe": "ist unsicher",
-		"is safe": "ist sicher",
-		"detected tampering": "Manipulation erkannt",
-		"tampering cleared": "Keine Manipulation erkannt",
-		connected: "Verbunden",
-		disconnected: "Getrennt",
-		"was plugged in": "wurde eingesteckt",
-		"was unplugged": "wurde ausgesteckt",
-		"detected power": "Strom erkannt",
-		"lost power": "Stromversorgung unterbrochen",
-		"reported low battery": "Batterie niedrig",
-		"battery is normal": "Batterie normal",
-		"started charging": "Ladevorgang gestartet",
-		"stopped charging": "Ladevorgang beendet",
-		"got cold": "ist kalt geworden",
-		"is no longer cold": "ist nicht mehr kalt",
-		"got hot": "ist heiß geworden",
-		"is no longer hot": "ist nicht mehr heiß",
-		"detected light": "Licht erkannt",
-		"no longer detects light": "Kein Licht mehr erkannt",
-		"detected sound": "Geräusch erkannt",
-		"no longer detects sound": "Kein Geräusch mehr erkannt",
-		"detected vibration": "Vibration erkannt",
-		"vibration cleared": "Keine Vibration erkannt",
-		"started running": "hat den Betrieb aufgenommen",
-		"stopped running": "hat den Betrieb beendet",
-		"has an update available": "Update verfügbar",
-		"is up to date": "ist aktuell",
-		"is locking": "verriegelt",
-		"is unlocking": "entriegelt",
-		"is opening": "öffnet",
-		"is jammed": "blockiert",
-		"started opening": "begann sich zu öffnen",
-		"started closing": "begann sich zu schließen",
-		"was disarmed": "wurde deaktiviert",
-		"was armed (home)": "wurde im Zuhause-Modus aktiviert",
-		"was armed (away)": "wurde im Abwesenheitsmodus aktiviert",
-		"was armed (night)": "wurde im Nachtmodus aktiviert",
-		"was armed (vacation)": "wurde im Urlaubsmodus aktiviert",
-		"was armed (custom bypass)": "wurde mit benutzerdefinierter Umgehung aktiviert",
-		"is pending": "wartet",
-		"is arming": "wird aktiviert",
-		"is disarming": "wird deaktiviert",
-		"was triggered": "wurde ausgelöst",
-		"started playing": "Wiedergabe gestartet",
-		paused: "pausiert",
-		"is idle": "Leerlauf",
-		"is buffering": "puffert",
-		"went to standby": "in den Standby gewechselt",
-		"started cleaning": "Reinigung gestartet",
-		"returned to its dock": "zur Ladestation zurückgekehrt",
-		"is returning to its dock": "kehrt zur Ladestation zurück",
-		"reported an error": "Fehler gemeldet",
-		"started mowing": "Mähen gestartet",
-		started: "gestartet",
-		finished: "abgeschlossen",
-		rose: "ist gestiegen",
-		set: "wurde gesetzt",
-		rang: "hat geklingelt",
-		"detected a person": "Person erkannt",
-		"was pressed": "wurde gedrückt",
-		"was double-pressed": "wurde doppelt gedrückt",
-		"was triple-pressed": "wurde dreimal gedrückt",
-		"was long-pressed": "wurde lange gedrückt",
-		"reported {text}": "meldete {text}",
-		"detected an event": "Ereignis erkannt",
-		"arrived home": "ist nach Hause gekommen",
-		"left home": "hat das Zuhause verlassen",
-		"arrived at {zone}": "ist in {zone} angekommen",
-		"became unavailable": "ist nicht verfügbar",
-		"became unknown": "ist unbekannt",
-		"was activated": "wurde aktiviert",
-		"was turned on": "wurde eingeschaltet",
-		"was turned off": "wurde ausgeschaltet",
-		"changed to {value}": "wurde zu {value}",
-		"was triggered {n} times": "wurde {n}-mal ausgelöst",
-		"{verb} {n} times": "{verb} ({n}-mal)",
-		"fired {n} times": "wurde {n}-mal ausgelöst",
-		"changed {n} times": "{n}-mal geändert",
-		"latest: {verb}": "zuletzt: {verb}",
-		"{shown} and {more} more": "{shown} und {more} weitere",
-		"just now": "gerade eben",
-		"{count} changes in the last {minutes} min": "{count} Änderungen in den letzten {minutes} Min."
-	}, nt = {
-		"was opened": "se abrió",
-		"was closed": "se cerró",
-		"was unlocked": "se desbloqueó",
-		"was locked": "se bloqueó",
-		"detected motion": "detectó movimiento",
-		"motion cleared": "dejó de detectar movimiento",
-		"started moving": "empezó a moverse",
-		"stopped moving": "dejó de moverse",
-		"detected occupancy": "detectó ocupación",
-		"occupancy cleared": "dejó de detectar ocupación",
-		"detected presence": "detectó presencia",
-		"presence cleared": "dejó de detectar presencia",
-		"detected smoke": "detectó humo",
-		"smoke cleared": "dejó de detectar humo",
-		"detected gas": "detectó gas",
-		"gas cleared": "dejó de detectar gas",
-		"detected carbon monoxide": "detectó monóxido de carbono",
-		"carbon monoxide cleared": "dejó de detectar monóxido de carbono",
-		"detected moisture": "detectó humedad",
-		"became dry": "dejó de detectar humedad",
-		"reported a problem": "informó un problema",
-		"problem resolved": "ya no informa problemas",
-		"is unsafe": "no es seguro",
-		"is safe": "es seguro",
-		"detected tampering": "detectó manipulación",
-		"tampering cleared": "dejó de detectar manipulación",
-		connected: "se conectó",
-		disconnected: "se desconectó",
-		"was plugged in": "se enchufó",
-		"was unplugged": "se desenchufó",
-		"detected power": "detectó corriente",
-		"lost power": "se quedó sin corriente",
-		"reported low battery": "informó batería baja",
-		"battery is normal": "tiene la batería normal",
-		"started charging": "empezó a cargar",
-		"stopped charging": "dejó de cargar",
-		"got cold": "se enfrió",
-		"is no longer cold": "ya no está frío",
-		"got hot": "se calentó",
-		"is no longer hot": "ya no está caliente",
-		"detected light": "detectó luz",
-		"no longer detects light": "dejó de detectar luz",
-		"detected sound": "detectó sonido",
-		"no longer detects sound": "dejó de detectar sonido",
-		"detected vibration": "detectó vibración",
-		"vibration cleared": "dejó de detectar vibración",
-		"started running": "empezó a funcionar",
-		"stopped running": "dejó de funcionar",
-		"has an update available": "tiene una actualización disponible",
-		"is up to date": "está al día",
-		"is locking": "se está bloqueando",
-		"is unlocking": "se está desbloqueando",
-		"is opening": "se está abriendo",
-		"is jammed": "se atascó",
-		"started opening": "empezó a abrirse",
-		"started closing": "empezó a cerrarse",
-		"was disarmed": "se desarmó",
-		"was armed (home)": "se armó (en casa)",
-		"was armed (away)": "se armó (ausente)",
-		"was armed (night)": "se armó (noche)",
-		"was armed (vacation)": "se armó (vacaciones)",
-		"was armed (custom bypass)": "se armó (exclusión personalizada)",
-		"is pending": "está pendiente",
-		"is arming": "se está armando",
-		"is disarming": "se está desarmando",
-		"was triggered": "se activó",
-		"started playing": "empezó a reproducir",
-		paused: "se pausó",
-		"is idle": "está inactivo",
-		"is buffering": "está cargando contenido",
-		"went to standby": "pasó a modo de espera",
-		"started cleaning": "empezó a limpiar",
-		"returned to its dock": "volvió a su base",
-		"is returning to its dock": "está volviendo a su base",
-		"reported an error": "informó un error",
-		"started mowing": "empezó a cortar el césped",
-		started: "empezó",
-		finished: "terminó",
-		rose: "salió",
-		set: "se puso",
-		rang: "sonó",
-		"detected a person": "detectó a una persona",
-		"was pressed": "se pulsó",
-		"was double-pressed": "se pulsó dos veces",
-		"was triple-pressed": "se pulsó tres veces",
-		"was long-pressed": "se mantuvo pulsado",
-		"reported {text}": "informó {text}",
-		"detected an event": "detectó un evento",
-		"arrived home": "llegó a casa",
-		"left home": "salió de casa",
-		"arrived at {zone}": "llegó a {zone}",
-		"became unavailable": "dejó de estar disponible",
-		"became unknown": "pasó a estado desconocido",
-		"was activated": "se activó",
-		"was turned on": "se encendió",
-		"was turned off": "se apagó",
-		"changed to {value}": "cambió a {value}",
-		"was triggered {n} times": "se activó {n} veces",
-		"{verb} {n} times": "{verb} {n} veces",
-		"fired {n} times": "se activó {n} veces",
-		"changed {n} times": "cambió {n} veces",
-		"latest: {verb}": "último: {verb}",
-		"{shown} and {more} more": "{shown} y {more} más",
-		"just now": "ahora mismo",
-		"{count} changes in the last {minutes} min": "{count} cambios en {minutes} min",
-		ran: "se ejecutó",
-		"said “{text}”": "dijo “{text}”",
-		"sent “{text}”": "envió “{text}”",
-		Speaker: "Altavoz",
-		Notification: "Notificación",
-		"A user": "un usuario",
-		"A scene": "una escena",
-		"another automation": "otra automatización",
-		by: "por",
-		via: "mediante",
-		"triggered by": "activado por",
-		"{count} times": "{count} veces",
-		"Loading…": "Cargando…",
-		"No activity in the last hour": "Sin actividad en la última hora",
-		"No activity in the last {n} hours": "Sin actividad en las últimas {n} horas",
-		"No activity in the last {n} days": "Sin actividad en los últimos {n} días",
-		updates: "actualizaciones",
-		lights: "luces",
-		switches: "interruptores",
-		sensors: "sensores",
-		covers: "persianas",
-		fans: "ventiladores",
-		locks: "cerraduras",
-		thermostats: "termostatos",
-		"media players": "reproductores",
-		toggles: "conmutadores",
-		automations: "automatizaciones",
-		scripts: "scripts",
-		buttons: "botones",
-		numbers: "números",
-		selects: "selectores",
-		"{domain} entities": "entidades de {domain}"
-	}, rt = {
-		en: et,
-		de: tt,
-		es: nt
+		"{count} changes in the last {minutes} min": "{count} changes in the last {minutes} min"
+	}, Qt = {
+		en: Zt,
+		de: {
+			"was opened": "wurde geöffnet",
+			"was closed": "wurde geschlossen",
+			"was unlocked": "wurde entriegelt",
+			"was locked": "wurde verriegelt",
+			"detected motion": "Bewegung erkannt",
+			"motion cleared": "Keine Bewegung erkannt",
+			"started moving": "hat sich in Bewegung gesetzt",
+			"stopped moving": "hat die Bewegung beendet",
+			"detected occupancy": "Belegung erkannt",
+			"occupancy cleared": "Frei",
+			"detected presence": "Anwesenheit erkannt",
+			"presence cleared": "Abwesend",
+			"detected smoke": "Rauch erkannt",
+			"smoke cleared": "Kein Rauch erkannt",
+			"detected gas": "Gas erkannt",
+			"gas cleared": "Kein Gas erkannt",
+			"detected carbon monoxide": "Kohlenmonoxid erkannt",
+			"carbon monoxide cleared": "Kein Kohlenmonoxid erkannt",
+			"detected moisture": "Feuchtigkeit erkannt",
+			"became dry": "Trocken",
+			"reported a problem": "Problem erkannt",
+			"problem resolved": "Problem behoben",
+			"is unsafe": "ist unsicher",
+			"is safe": "ist sicher",
+			"detected tampering": "Manipulation erkannt",
+			"tampering cleared": "Keine Manipulation erkannt",
+			connected: "Verbunden",
+			disconnected: "Getrennt",
+			"was plugged in": "wurde eingesteckt",
+			"was unplugged": "wurde ausgesteckt",
+			"detected power": "Strom erkannt",
+			"lost power": "Stromversorgung unterbrochen",
+			"reported low battery": "Batterie niedrig",
+			"battery is normal": "Batterie normal",
+			"started charging": "Ladevorgang gestartet",
+			"stopped charging": "Ladevorgang beendet",
+			"got cold": "ist kalt geworden",
+			"is no longer cold": "ist nicht mehr kalt",
+			"got hot": "ist heiß geworden",
+			"is no longer hot": "ist nicht mehr heiß",
+			"detected light": "Licht erkannt",
+			"no longer detects light": "Kein Licht mehr erkannt",
+			"detected sound": "Geräusch erkannt",
+			"no longer detects sound": "Kein Geräusch mehr erkannt",
+			"detected vibration": "Vibration erkannt",
+			"vibration cleared": "Keine Vibration erkannt",
+			"started running": "hat den Betrieb aufgenommen",
+			"stopped running": "hat den Betrieb beendet",
+			"has an update available": "Update verfügbar",
+			"is up to date": "ist aktuell",
+			"is locking": "verriegelt",
+			"is unlocking": "entriegelt",
+			"is opening": "öffnet",
+			"is jammed": "blockiert",
+			"started opening": "begann sich zu öffnen",
+			"started closing": "begann sich zu schließen",
+			"was disarmed": "wurde deaktiviert",
+			"was armed (home)": "wurde im Zuhause-Modus aktiviert",
+			"was armed (away)": "wurde im Abwesenheitsmodus aktiviert",
+			"was armed (night)": "wurde im Nachtmodus aktiviert",
+			"was armed (vacation)": "wurde im Urlaubsmodus aktiviert",
+			"was armed (custom bypass)": "wurde mit benutzerdefinierter Umgehung aktiviert",
+			"is pending": "wartet",
+			"is arming": "wird aktiviert",
+			"is disarming": "wird deaktiviert",
+			"was triggered": "wurde ausgelöst",
+			"started playing": "Wiedergabe gestartet",
+			paused: "pausiert",
+			"is idle": "Leerlauf",
+			"is buffering": "puffert",
+			"went to standby": "in den Standby gewechselt",
+			"started cleaning": "Reinigung gestartet",
+			"returned to its dock": "zur Ladestation zurückgekehrt",
+			"is returning to its dock": "kehrt zur Ladestation zurück",
+			"reported an error": "Fehler gemeldet",
+			"started mowing": "Mähen gestartet",
+			started: "gestartet",
+			finished: "abgeschlossen",
+			rose: "ist gestiegen",
+			set: "wurde gesetzt",
+			rang: "hat geklingelt",
+			"detected a person": "Person erkannt",
+			"was pressed": "wurde gedrückt",
+			"was double-pressed": "wurde doppelt gedrückt",
+			"was triple-pressed": "wurde dreimal gedrückt",
+			"was long-pressed": "wurde lange gedrückt",
+			"reported {text}": "meldete {text}",
+			"detected an event": "Ereignis erkannt",
+			"arrived home": "ist nach Hause gekommen",
+			"left home": "hat das Zuhause verlassen",
+			"arrived at {zone}": "ist in {zone} angekommen",
+			"became unavailable": "ist nicht verfügbar",
+			"became unknown": "ist unbekannt",
+			"was activated": "wurde aktiviert",
+			"was turned on": "wurde eingeschaltet",
+			"was turned off": "wurde ausgeschaltet",
+			"changed to {value}": "wurde zu {value}",
+			"was triggered {n} times": "wurde {n}-mal ausgelöst",
+			"{verb} {n} times": "{verb} ({n}-mal)",
+			"fired {n} times": "wurde {n}-mal ausgelöst",
+			"changed {n} times": "{n}-mal geändert",
+			"latest: {verb}": "zuletzt: {verb}",
+			"{shown} and {more} more": "{shown} und {more} weitere",
+			"just now": "gerade eben",
+			"{count} changes in the last {minutes} min": "{count} Änderungen in den letzten {minutes} Min."
+		}
 	};
 }));
-// src/format.ts
-function it(e) {
-	return e?.locale?.language ?? "en-US";
-}
-function at(e) {
-	let t = new Date(e);
-	return new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
-}
-function ot(e) {
-	let t = new Date(e), n = (e) => String(e).padStart(2, "0");
-	return `${t.getFullYear()}-${n(t.getMonth() + 1)}-${n(t.getDate())}`;
-}
-function st(e) {
-	let t = e?.locale?.time_format;
-	return t === "12" ? !0 : t === "24" ? !1 : new Intl.DateTimeFormat(void 0, { hour: "numeric" }).resolvedOptions().hour12 ?? !1;
-}
-function ct(e, t, n = !1) {
-	let r = st(t);
-	return new Intl.DateTimeFormat(it(t), {
-		hour: r ? "numeric" : "2-digit",
-		minute: "2-digit",
-		second: n ? "2-digit" : void 0,
-		hourCycle: r ? "h12" : "h23"
-	}).format(e);
-}
-function lt(e, t) {
-	return `${new Intl.DateTimeFormat(it(t), {
-		weekday: "short",
-		year: "numeric",
-		month: "short",
-		day: "numeric"
-	}).format(e)}, ${ct(e, t, !0)}`;
-}
-function ut(e) {
-	let t = pt.get(e);
-	return t || (t = new Intl.RelativeTimeFormat(e, { numeric: "auto" }), pt.set(e, t)), t;
-}
-function dt(e, t, n) {
-	let r = Math.max(0, Math.round((t - e) / 1e3)), i = it(n);
-	if (r < 45) return H("just now", i);
-	let a = Math.round(r / 60);
-	if (a < 60) return ut(i).format(-a, "minute");
-	let o = Math.round(a / 60);
-	if (o < 24) return ut(i).format(-o, "hour");
-	let s = Math.round(o / 24);
-	return ut(i).format(-s, "day");
-}
-function ft(e, t, n) {
-	let r = Math.round((at(t) - at(e)) / 864e5), i = it(n);
-	if (r === 0 || r === 1) {
-		let e = ut(i).format(-r, "day");
-		return e.charAt(0).toUpperCase() + e.slice(1);
-	}
-	let a = new Date(e).getFullYear() === new Date(t).getFullYear();
-	return new Intl.DateTimeFormat(i, {
-		weekday: "long",
-		month: "long",
-		day: "numeric",
-		year: a ? void 0 : "numeric"
-	}).format(e);
-}
-var pt, mt = t((() => {
-	U(), pt = /* @__PURE__ */ new Map();
-}));
-// src/logbook.ts
-mt();
-function ht(e, t, n, r) {
-	let i = {
-		type: "logbook/event_stream",
-		start_time: n.toISOString()
-	};
-	return r && r.length > 0 && (i.entity_ids = r), e.connection.subscribeMessage((e) => t(e.events ?? []), i);
-}
 // src/noise.ts
-function gt(e, t) {
+function en(e, t) {
 	return e.length > t ? `${e.slice(0, t - 1).trimEnd()}…` : e;
 }
-function _t(e) {
+function tn(e) {
 	return e.entityId ?? e.name;
 }
-function vt(e, t, n = /* @__PURE__ */ new Set(), r, i = 10, a = 10) {
+function nn(e, t, n = /* @__PURE__ */ new Set(), r, i = 10, a = 10) {
 	if (t === "show") return e;
 	let o = i * 6e4, s = /* @__PURE__ */ new Map();
 	for (let t of e) {
 		if (t.rich || t.entityId && n.has(t.entityId)) continue;
-		let e = _t(t), r = s.get(e);
+		let e = tn(t), r = s.get(e);
 		r ? r.push(t) : s.set(e, [t]);
 	}
 	let c = /* @__PURE__ */ new Map();
@@ -1166,12 +1401,12 @@ function vt(e, t, n = /* @__PURE__ */ new Set(), r, i = 10, a = 10) {
 		let a = e.length, o = i.domain === "event", s = o && e.every((e) => e.verb === i.verb);
 		u.push({
 			...i,
-			key: `chatty|${_t(i)}|${e[0].when}`,
-			verb: i.isRun ? H("was triggered {n} times", r, { n: a }) : s ? H("{verb} {n} times", r, {
+			key: `chatty|${tn(i)}|${e[0].when}`,
+			verb: i.isRun ? K("was triggered {n} times", r, { n: a }) : s ? K("{verb} {n} times", r, {
 				n: a,
 				verb: i.verb
-			}) : H(o ? "fired {n} times" : "changed {n} times", r, { n: a }),
-			details: i.isRun || s ? void 0 : [H("latest: {verb}", r, { verb: gt(i.verb, 70) })],
+			}) : K(o ? "fired {n} times" : "changed {n} times", r, { n: a }),
+			details: i.isRun || s ? void 0 : [K("latest: {verb}", r, { verb: en(i.verb, 70) })],
 			isRun: !1,
 			count: 1,
 			rich: !0
@@ -1179,16 +1414,16 @@ function vt(e, t, n = /* @__PURE__ */ new Set(), r, i = 10, a = 10) {
 	}
 	return u;
 }
-function yt(e, t) {
-	return wt[e] ? H(wt[e], t) : H("{domain} entities", t, { domain: e.replace(/_/g, " ") });
+function rn(e) {
+	return ln[e] ?? `${e.replace(/_/g, " ")} entities`;
 }
-function bt(e) {
+function an(e) {
 	return e.startsWith("was ") ? `were ${e.slice(4)}` : e.startsWith("is ") ? `are ${e.slice(3)}` : e;
 }
-function xt(e, t) {
+function on(e, t) {
 	return (e.cause?.actor?.name ?? "") === (t.cause?.actor?.name ?? "") && (e.cause?.trigger ?? "") === (t.cause?.trigger ?? "");
 }
-function St(e, t) {
+function sn(e, t) {
 	let n = /* @__PURE__ */ new Map(), r = [];
 	for (let t of e) {
 		if (t.rich || !t.entityId) continue;
@@ -1211,13 +1446,13 @@ function St(e, t) {
 			...r,
 			key: `burst|${r.key}`,
 			entityId: void 0,
-			name: `${n.size} ${yt(r.domain, t)}`,
-			verb: bt(r.verb),
-			details: [a.length > 6 ? H("{shown} and {more} more", t, {
+			name: `${n.size} ${rn(r.domain)}`,
+			verb: an(r.verb),
+			details: [a.length > 6 ? K("{shown} and {more} more", t, {
 				shown: o,
 				more: a.length - 6
 			}) : o],
-			cause: e.every((e) => xt(e, r)) ? r.cause : void 0,
+			cause: e.every((e) => on(e, r)) ? r.cause : void 0,
 			count: 1,
 			stateValue: void 0,
 			rich: !0
@@ -1230,19 +1465,19 @@ function St(e, t) {
 		return t ? [t] : [];
 	});
 }
-function Ct(e, t, n = /* @__PURE__ */ new Set()) {
+function cn(e, t, n = /* @__PURE__ */ new Set()) {
 	let r = /* @__PURE__ */ new Set();
 	for (let i of t) {
 		if (i.rich || !i.entityId) continue;
 		let a = e.states[i.entityId]?.attributes.entity_id;
 		if (!Array.isArray(a) || a.length === 0) continue;
 		let o = new Set(a.filter((e) => typeof e == "string"));
-		for (let e of t) e !== i && !e.rich && e.entityId && !n.has(e.entityId) && o.has(e.entityId) && e.verb === i.verb && Math.abs(e.when - i.when) <= Tt && r.add(e);
+		for (let e of t) e !== i && !e.rich && e.entityId && !n.has(e.entityId) && o.has(e.entityId) && e.verb === i.verb && Math.abs(e.when - i.when) <= un && r.add(e);
 	}
 	return r.size ? t.filter((e) => !r.has(e)) : t;
 }
-var wt, Tt, Et = t((() => {
-	U(), wt = {
+var ln, un, dn = t((() => {
+	$t(), ln = {
 		update: "updates",
 		light: "lights",
 		switch: "switches",
@@ -1259,30 +1494,855 @@ var wt, Tt, Et = t((() => {
 		button: "buttons",
 		number: "numbers",
 		select: "selects"
-	}, Tt = 3e4;
+	}, un = 3e4;
 }));
+// src/colors.ts
+function fn(e) {
+	let t = e.trim();
+	return t in hn ? `var(--${t}-color, ${hn[t]})` : t === "primary" ? "var(--primary-color)" : t;
+}
+function pn(e, t, n) {
+	if (!e?.length) return;
+	let r, i;
+	for (let a of e) a?.match && a.color && (a.match.includes(".") ? a.match === t && (i = a.color) : a.match === n && (r = a.color));
+	let a = i ?? r;
+	return a ? fn(a) : void 0;
+}
+function mn(e, t) {
+	let n = t.colors;
+	if (!n?.length) return e;
+	for (let t of e) {
+		let e = pn(n, t.entityId, t.domain);
+		e && (t.accent = e);
+		for (let e of t.effects ?? []) {
+			let t = pn(n, e.entityId, e.domain);
+			t && (e.accent = t);
+		}
+	}
+	return e;
+}
+var hn, gn = t((() => {
+	hn = {
+		red: "#f44336",
+		pink: "#e91e63",
+		purple: "#926bc7",
+		"deep-purple": "#6e41ab",
+		indigo: "#3f51b5",
+		blue: "#2196f3",
+		"light-blue": "#03a9f4",
+		cyan: "#00bcd4",
+		teal: "#009688",
+		green: "#4caf50",
+		"light-green": "#8bc34a",
+		lime: "#cddc39",
+		yellow: "#ffeb3b",
+		amber: "#ffc107",
+		orange: "#ff9800",
+		"deep-orange": "#ff6f22",
+		brown: "#795548",
+		"light-grey": "#bdbdbd",
+		grey: "#9e9e9e",
+		"dark-grey": "#606060",
+		"blue-grey": "#607d8b",
+		black: "#000000",
+		white: "#ffffff"
+	};
+}));
+// src/effects.ts
+function _n(e) {
+	return {
+		key: e.key,
+		domain: e.domain,
+		name: e.name,
+		verb: e.verb,
+		entityId: e.entityId,
+		icon: e.icon,
+		fixedIcon: e.fixedIcon,
+		stateValue: e.stateValue,
+		accent: e.accent,
+		details: e.details
+	};
+}
+function vn(e) {
+	let t = /* @__PURE__ */ new Set(), n = [];
+	for (let r of e) {
+		let e = r.cause?.actor, i = e?.entityId ?? e?.name;
+		e && (e.kind === "automation" || e.kind === "script") && i && !t.has(i) && (t.add(i), n.push(e));
+	}
+	return n;
+}
+function yn(e) {
+	return e.domain === "script" && !e.isRun && /^was turned (on|off)$/.test(e.verb);
+}
+function bn(e) {
+	let t = /* @__PURE__ */ new Map();
+	for (let n of e) {
+		let e = n.entityId ?? n.name;
+		t.has(e) || t.set(e, {
+			...n,
+			verb: "ran",
+			stateValue: void 0,
+			tone: "active"
+		});
+	}
+	return [...t.values()];
+}
+function xn(e) {
+	let t = [];
+	for (let n of e) {
+		let e = t[t.length - 1];
+		e && e.name === n.name && e.verb === n.verb && (e.details ?? []).join() === (n.details ?? []).join() ? e.count = (e.count ?? 1) + 1 : t.push({ ...n });
+	}
+	return t;
+}
+function Sn(e) {
+	let t = e.find((e) => e.cause?.by)?.cause?.by, n = Cn(e);
+	return t || n ? {
+		actor: t,
+		...n
+	} : void 0;
+}
+function Cn(e) {
+	let t = e.find((e) => e.cause?.trigger);
+	return t ? {
+		trigger: t.cause.trigger,
+		triggerEntityId: t.cause.triggerEntityId
+	} : void 0;
+}
+function wn(e, t) {
+	let n = e.cause, r = n?.triggerEntityId ?? n?.source?.entityId;
+	return r ? `entity|${r}` : t && n?.trigger ? `text|${n.trigger}` : void 0;
+}
+function Tn(e) {
+	return e.flatMap((e) => {
+		let t = e.some((e) => e.cause?.triggerEntityId ?? e.cause?.source?.entityId), n = (e) => wn(e, !t), r = e.filter((e) => n(e)), i = new Set(r.map((e) => n(e)));
+		if (i.size <= 1) return [e];
+		let a = new Map([...i].map((e) => [e, []]));
+		for (let t of e) {
+			let e = n(t);
+			if (!e) {
+				let i = 1e400;
+				for (let a of r) {
+					let r = Math.abs(a.when - t.when);
+					r < i && (i = r, e = n(a));
+				}
+			}
+			a.get(e).push(t);
+		}
+		return [...a.values()];
+	});
+}
+function En(e, t) {
+	let n = /* @__PURE__ */ new Map();
+	for (let e of t) {
+		let t = e.cause?.actor;
+		if (!t?.entityId || t.kind !== "automation" && t.kind !== "script" || e.effects) continue;
+		let r = t.entityId, i = n.get(r);
+		i ? i.push(e) : n.set(r, [e]);
+	}
+	let r = /* @__PURE__ */ new Set(), i = [], a = t.filter((e) => !e.rich && e.cause?.actor?.kind === "service");
+	for (let [, e] of n) {
+		let n = [...e].sort((e, t) => e.when - t.when), o = [];
+		for (let e of n) {
+			let t = o[o.length - 1];
+			t && e.when - t[t.length - 1].when <= On ? t.push(e) : o.push([e]);
+		}
+		for (let e of Tn(o)) {
+			e.sort((e, t) => e.when - t.when);
+			let n = e.find((e) => e.cause?.source)?.cause?.source, o = e.filter(yn), s = e.filter((e) => !o.includes(e));
+			if (s.length === 0) continue;
+			let c = s.some((e) => e.cause?.by);
+			if (s.length < 2 && n?.cause?.actor?.kind !== "user" && !n?.soft && !c) continue;
+			e.splice(0, e.length, ...s);
+			for (let t of a) !r.has(t) && !e.includes(t) && t.when >= e[0].when - kn && t.when <= e[e.length - 1].when + An && e.push(t);
+			e.sort((e, t) => e.when - t.when);
+			let l = e[0], u = vn(e), d = xn([...e, ...bn(o)].sort((e, t) => e.when - t.when).map(_n)), f;
+			if (n) f = {
+				...n,
+				soft: void 0,
+				key: `group|${n.key}|${l.key}`,
+				effects: d,
+				via: u,
+				count: 1,
+				rich: !0
+			};
+			else {
+				let t = u[0], n = t.kind === "script" ? "script" : "automation";
+				f = {
+					key: `group|${l.key}`,
+					when: l.when,
+					entityId: t.entityId,
+					domain: n,
+					name: t.name,
+					verb: "ran",
+					tone: "active",
+					icon: Ot[n],
+					isPerson: !1,
+					isRun: !1,
+					count: 1,
+					rich: !0,
+					cause: Sn(e),
+					effects: d,
+					accent: G(n, void 0, "on", "active", !0)
+				};
+			}
+			for (let t of [...e, ...o]) r.add(t);
+			if (!n) for (let n of t) yn(n) && n.entityId === f.entityId && n.when >= l.when - jn && n.when <= e[e.length - 1].when + jn && r.add(n);
+			i.push(f);
+		}
+	}
+	return Dn(r.size ? [...t.filter((e) => !r.has(e)), ...i] : t);
+}
+function Dn(e) {
+	let t = e.filter(yn);
+	if (!t.length) return e;
+	let n = t.filter((e) => e.verb === "was turned on"), r = /* @__PURE__ */ new Set();
+	return e.map((e) => {
+		if (!t.includes(e)) return e;
+		let i = e.entityId ?? e.name;
+		return e.verb === "was turned on" ? {
+			...e,
+			verb: "ran",
+			stateValue: void 0,
+			tone: "active"
+		} : (n.some((t) => (t.entityId ?? t.name) === i && t.when <= e.when) && r.add(e), e);
+	}).filter((e) => !r.has(e));
+}
+var On, kn, An, jn, Mn = t((() => {
+	At(), On = 3e4, kn = 5e3, An = 1e4, jn = 3e4;
+}));
+// src/format.ts
+function Nn(e) {
+	return e?.locale?.language ?? "en-US";
+}
+function Pn(e) {
+	let t = new Date(e);
+	return new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+}
+function Fn(e) {
+	let t = new Date(e), n = (e) => String(e).padStart(2, "0");
+	return `${t.getFullYear()}-${n(t.getMonth() + 1)}-${n(t.getDate())}`;
+}
+function In(e) {
+	let t = e?.locale?.time_format;
+	return t === "12" ? !0 : t === "24" ? !1 : new Intl.DateTimeFormat(void 0, { hour: "numeric" }).resolvedOptions().hour12 ?? !1;
+}
+function Ln(e, t, n = !1) {
+	let r = In(t);
+	return new Intl.DateTimeFormat(Nn(t), {
+		hour: r ? "numeric" : "2-digit",
+		minute: "2-digit",
+		second: n ? "2-digit" : void 0,
+		hourCycle: r ? "h12" : "h23"
+	}).format(e);
+}
+function Rn(e, t) {
+	return `${new Intl.DateTimeFormat(Nn(t), {
+		weekday: "short",
+		year: "numeric",
+		month: "short",
+		day: "numeric"
+	}).format(e)}, ${Ln(e, t, !0)}`;
+}
+function zn(e) {
+	let t = Hn.get(e);
+	return t || (t = new Intl.RelativeTimeFormat(e, { numeric: "auto" }), Hn.set(e, t)), t;
+}
+function Bn(e, t, n) {
+	let r = Math.max(0, Math.round((t - e) / 1e3)), i = Nn(n);
+	if (r < 45) return K("just now", i);
+	let a = Math.round(r / 60);
+	if (a < 60) return zn(i).format(-a, "minute");
+	let o = Math.round(a / 60);
+	if (o < 24) return zn(i).format(-o, "hour");
+	let s = Math.round(o / 24);
+	return zn(i).format(-s, "day");
+}
+function Vn(e, t, n) {
+	let r = Math.round((Pn(t) - Pn(e)) / 864e5), i = Nn(n);
+	if (r === 0 || r === 1) {
+		let e = zn(i).format(-r, "day");
+		return e.charAt(0).toUpperCase() + e.slice(1);
+	}
+	let a = new Date(e).getFullYear() === new Date(t).getFullYear();
+	return new Intl.DateTimeFormat(i, {
+		weekday: "long",
+		month: "long",
+		day: "numeric",
+		year: a ? void 0 : "numeric"
+	}).format(e);
+}
+var Hn, Un = t((() => {
+	$t(), Hn = /* @__PURE__ */ new Map();
+}));
+// src/state-message.ts
+function Wn(e, t, n) {
+	if (t) {
+		let e = er[t];
+		if (e) return {
+			verb: K(e[0], n),
+			tone: e[1]
+		};
+		let r = t.replace(/_/g, " ");
+		return {
+			verb: K("reported {text}", n, { text: r }),
+			tone: /(error|fail)/i.test(r) ? "alert" : "active"
+		};
+	}
+	return {
+		verb: K((e ? tr[e] : void 0) ?? "detected an event", n),
+		tone: "active"
+	};
+}
+function Gn(e) {
+	let t = e.replace(/_/g, " ");
+	return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function Kn(e, t, n) {
+	let r = e.states[t];
+	if (r && e.formatEntityState) try {
+		let t = e.formatEntityState({
+			...r,
+			state: n
+		}, n);
+		if (t) return t;
+	} catch {}
+	let i = r?.attributes.unit_of_measurement;
+	return n !== "" && !Number.isNaN(Number(n)) ? i ? `${n} ${i}` : n : Gn(n);
+}
+function qn(e, t) {
+	return Object.values(e.states).find((e) => e.entity_id.startsWith("zone.") && (e.attributes.friendly_name ?? "").toLowerCase() === t.toLowerCase())?.attributes.friendly_name ?? Gn(t);
+}
+function Jn(e, t, n, r, i) {
+	let a = e.locale?.language;
+	if (r === "unavailable") return {
+		verb: K("became unavailable", a),
+		tone: "unavailable"
+	};
+	if (r === "unknown") return {
+		verb: K("became unknown", a),
+		tone: "neutral"
+	};
+	let o = (n ? e.states[n] : void 0)?.attributes.device_class;
+	if (t === "event") return Wn(o, i, a);
+	if (Qn.has(t)) return r === "home" ? {
+		verb: K("arrived home", a),
+		tone: "active"
+	} : r === "not_home" ? {
+		verb: K("left home", a),
+		tone: "inactive"
+	} : {
+		verb: K("arrived at {zone}", a, { zone: qn(e, r) }),
+		tone: "active"
+	};
+	if (t === "binary_sensor" && o && Yn[o]) {
+		let [e, t, n, i] = Yn[o];
+		if (r === "on") return {
+			verb: K(e, a),
+			tone: n ?? "active"
+		};
+		if (r === "off") return {
+			verb: K(t, a),
+			tone: i ?? "inactive"
+		};
+	}
+	let s = Xn[t]?.[r];
+	if (s) return {
+		verb: K(s[0], a),
+		tone: s[1]
+	};
+	if ($n.has(t)) return {
+		verb: K("was pressed", a),
+		tone: "active"
+	};
+	if (t === "scene") return {
+		verb: K("was activated", a),
+		tone: "active"
+	};
+	if (t === "climate" && r === "off") return {
+		verb: K("was turned off", a),
+		tone: "inactive"
+	};
+	if (Zn.has(t) || r === "on" || r === "off") {
+		if (r === "on") return {
+			verb: K("was turned on", a),
+			tone: "active"
+		};
+		if (r === "off") return {
+			verb: K("was turned off", a),
+			tone: "inactive"
+		};
+	}
+	return {
+		verb: K("changed to {value}", a, { value: en(n ? Kn(e, n, r) : Gn(r), 80) }),
+		tone: "neutral"
+	};
+}
+var Yn, Xn, Zn, Qn, $n, er, tr, nr = t((() => {
+	dn(), $t(), Yn = {
+		door: ["was opened", "was closed"],
+		garage_door: ["was opened", "was closed"],
+		opening: ["was opened", "was closed"],
+		window: ["was opened", "was closed"],
+		lock: ["was unlocked", "was locked"],
+		motion: ["detected motion", "motion cleared"],
+		moving: ["started moving", "stopped moving"],
+		occupancy: ["detected occupancy", "occupancy cleared"],
+		presence: ["detected presence", "presence cleared"],
+		smoke: [
+			"detected smoke",
+			"smoke cleared",
+			"alert"
+		],
+		gas: [
+			"detected gas",
+			"gas cleared",
+			"alert"
+		],
+		carbon_monoxide: [
+			"detected carbon monoxide",
+			"carbon monoxide cleared",
+			"alert"
+		],
+		moisture: [
+			"detected moisture",
+			"became dry",
+			"alert"
+		],
+		problem: [
+			"reported a problem",
+			"problem resolved",
+			"alert"
+		],
+		safety: [
+			"is unsafe",
+			"is safe",
+			"alert"
+		],
+		tamper: [
+			"detected tampering",
+			"tampering cleared",
+			"alert"
+		],
+		connectivity: ["connected", "disconnected"],
+		plug: ["was plugged in", "was unplugged"],
+		power: ["detected power", "lost power"],
+		battery: [
+			"reported low battery",
+			"battery is normal",
+			"alert"
+		],
+		battery_charging: ["started charging", "stopped charging"],
+		cold: ["got cold", "is no longer cold"],
+		heat: ["got hot", "is no longer hot"],
+		light: ["detected light", "no longer detects light"],
+		sound: ["detected sound", "no longer detects sound"],
+		vibration: ["detected vibration", "vibration cleared"],
+		running: ["started running", "stopped running"],
+		update: ["has an update available", "is up to date"]
+	}, Xn = {
+		lock: {
+			locked: ["was locked", "active"],
+			unlocked: ["was unlocked", "inactive"],
+			locking: ["is locking", "neutral"],
+			unlocking: ["is unlocking", "neutral"],
+			open: ["was opened", "inactive"],
+			opening: ["is opening", "neutral"],
+			jammed: ["is jammed", "alert"]
+		},
+		cover: {
+			open: ["was opened", "active"],
+			closed: ["was closed", "inactive"],
+			opening: ["started opening", "neutral"],
+			closing: ["started closing", "neutral"]
+		},
+		alarm_control_panel: {
+			disarmed: ["was disarmed", "inactive"],
+			armed_home: ["was armed (home)", "active"],
+			armed_away: ["was armed (away)", "active"],
+			armed_night: ["was armed (night)", "active"],
+			armed_vacation: ["was armed (vacation)", "active"],
+			armed_custom_bypass: ["was armed (custom bypass)", "active"],
+			pending: ["is pending", "neutral"],
+			arming: ["is arming", "neutral"],
+			disarming: ["is disarming", "neutral"],
+			triggered: ["was triggered", "alert"]
+		},
+		media_player: {
+			playing: ["started playing", "active"],
+			paused: ["paused", "neutral"],
+			idle: ["is idle", "inactive"],
+			buffering: ["is buffering", "neutral"],
+			standby: ["went to standby", "inactive"],
+			off: ["was turned off", "inactive"],
+			on: ["was turned on", "active"]
+		},
+		vacuum: {
+			cleaning: ["started cleaning", "active"],
+			docked: ["returned to its dock", "inactive"],
+			returning: ["is returning to its dock", "neutral"],
+			paused: ["paused", "neutral"],
+			idle: ["is idle", "inactive"],
+			error: ["reported an error", "alert"]
+		},
+		lawn_mower: {
+			mowing: ["started mowing", "active"],
+			docked: ["returned to its dock", "inactive"],
+			paused: ["paused", "neutral"],
+			returning: ["is returning to its dock", "neutral"],
+			error: ["reported an error", "alert"]
+		},
+		timer: {
+			active: ["started", "active"],
+			paused: ["paused", "neutral"],
+			idle: ["finished", "inactive"]
+		},
+		sun: {
+			above_horizon: ["rose", "active"],
+			below_horizon: ["set", "inactive"]
+		}
+	}, Zn = /* @__PURE__ */ new Set([
+		"light",
+		"switch",
+		"fan",
+		"input_boolean",
+		"humidifier",
+		"siren",
+		"remote",
+		"group",
+		"schedule",
+		"valve",
+		"water_heater",
+		"automation",
+		"binary_sensor",
+		"calendar",
+		"update"
+	]), Qn = /* @__PURE__ */ new Set(["person", "device_tracker"]), $n = /* @__PURE__ */ new Set([
+		"button",
+		"input_button",
+		"doorbell"
+	]), er = {
+		ring: ["rang", "active"],
+		motion: ["detected motion", "active"],
+		camera_motion: ["detected motion", "active"],
+		person: ["detected a person", "active"],
+		camera_person: ["detected a person", "active"],
+		sound: ["detected sound", "active"],
+		camera_sound: ["detected sound", "active"],
+		press: ["was pressed", "active"],
+		initial_press: ["was pressed", "active"],
+		single_press: ["was pressed", "active"],
+		short_press: ["was pressed", "active"],
+		double_press: ["was double-pressed", "active"],
+		triple_press: ["was triple-pressed", "active"],
+		long_press: ["was long-pressed", "active"]
+	}, tr = {
+		doorbell: "rang",
+		motion: "detected motion",
+		button: "was pressed"
+	};
+}));
+// src/timeline.ts
+function q(e) {
+	return [
+		e.when,
+		e.entity_id ?? e.name,
+		e.state ?? e.message,
+		e.context_id
+	].map((e) => e ?? "").join("|");
+}
+function J(e, [t, n], r) {
+	let i = typeof e == "number" ? e : Number(e);
+	return Number.isFinite(i) ? Math.min(n, Math.max(t, Math.round(i))) : r;
+}
+function rr(e) {
+	return J(e.hours_to_show, X.hours, Y.hours_to_show);
+}
+function ir(e) {
+	return J(e.max_entries, X.entries, Y.max_entries);
+}
+function ar(e) {
+	return J(e.group_window_minutes, X.groupWindow, Y.group_window_minutes);
+}
+function or(e) {
+	return J(e.chatty_min_events, X.chattyMinEvents, Y.chatty_min_events);
+}
+function sr(e) {
+	return J(e.chatty_gap_minutes, X.chattyGap, Y.chatty_gap_minutes);
+}
+function cr(e) {
+	return e.domain ?? e.entity_id?.split(".")[0] ?? "homeassistant";
+}
+function lr(e, t, n, r, i = !1, a = !1) {
+	let o = cr(e);
+	if (!i && r && e.entity_id && !(t.show_diagnostic ?? Y.show_diagnostic)) {
+		let n = r.entities?.[e.entity_id], i = U(t, r).has(e.entity_id);
+		if (n && (n.entity_category || n.hidden) && !i) return !1;
+	}
+	return !(n && (!e.entity_id || !n.has(e.entity_id)) || e.entity_id && t.exclude_entities?.includes(e.entity_id) || t.include_domains?.length && !t.include_domains.includes(o) || t.exclude_domains?.includes(o) || e.entity_id && tt(t, r, e.entity_id) || !i && (t.activity ?? Y.activity) === "meaningful" && !it(e, t, r) || (t.hide_unavailable ?? Y.hide_unavailable) && !a && wr.has(e.state ?? ""));
+}
+function ur(e) {
+	return !!(e.context_user_id || e.context_service || e.context_event_type);
+}
+function dr(e) {
+	let t = /* @__PURE__ */ new Map();
+	for (let n of e) {
+		if (!n.entity_id || n.state === void 0 || n.message !== void 0) continue;
+		let e = t.get(n.entity_id);
+		e ? e.push(n) : t.set(n.entity_id, [n]);
+	}
+	let n = /* @__PURE__ */ new Set();
+	for (let e of t.values()) {
+		e.sort((e, t) => e.when - t.when);
+		let t, r = !1;
+		for (let i of e) wr.has(i.state) ? r = !0 : (r && t === i.state && !ur(i) && n.add(q(i)), t = i.state, r = !1);
+	}
+	return n;
+}
+function fr(e, t, n) {
+	let r = cr(t), i = t.entity_id ? e.states[t.entity_id] : void 0, a = t.name ?? i?.attributes.friendly_name ?? t.entity_id ?? "Home Assistant", o, s = "neutral", c = St(e, t);
+	if (t.state !== void 0 && t.message === void 0) ({verb: o, tone: s} = Jn(e, r, t.entity_id, t.state, t.attributes?.event_type));
+	else {
+		let n = t.message ?? "did something";
+		if (n.match(/^triggered(?: by (.+))?$/)) {
+			o = "was triggered", s = "active";
+			let r = Ct(e, t);
+			if (r) {
+				let e = t.source ?? n.replace(/^triggered by /, "");
+				c = {
+					...c,
+					trigger: r,
+					triggerEntityId: gt(e)
+				};
+			}
+		} else o = n, s = /(error|fail)/i.test(n) ? "alert" : "neutral";
+	}
+	let l = c?.actor;
+	l && !l.icon && (l.icon = Ot[l.kind]);
+	let u = r === "person", d = u ? i?.attributes.entity_picture : void 0, f = n.state_color ?? Y.state_color;
+	return {
+		key: q(t),
+		when: t.when * 1e3,
+		entityId: t.entity_id,
+		domain: r,
+		name: a,
+		verb: o,
+		tone: s,
+		icon: Et(r, t.icon),
+		stateValue: t.state,
+		picture: d,
+		isPerson: u,
+		isRun: nt(t),
+		cause: c,
+		count: 1,
+		accent: G(r, i?.attributes.device_class, t.state, s, f)
+	};
+}
+function pr(e) {
+	let t = e.cause;
+	return `${t?.actor?.kind ?? ""}:${t?.actor?.name ?? ""}:${t?.trigger ?? ""}`;
+}
+function mr(e, t) {
+	if (!t || !e.entity_id || !t.vacuums.has(e.entity_id)) return !1;
+	let n = Kt[e.state ?? ""];
+	return n ? t.items.some((t) => t.entityId === e.entity_id && t.phase === n && Math.abs(t.when - e.when * 1e3) <= 6e5) : !1;
+}
+function hr(e, t = !0, n = /* @__PURE__ */ new Set()) {
+	let r = /* @__PURE__ */ new Set();
+	for (let i of e) {
+		let a = i.cause?.actor;
+		if (!a?.entityId || a.kind !== "automation" && a.kind !== "script") continue;
+		for (let o of e) t && o.isRun && !(o.entityId && n.has(o.entityId)) && o.entityId === a.entityId && Math.abs(o.when - i.when) <= xr && r.add(o);
+		let o = i.cause?.triggerEntityId;
+		if (!o) continue;
+		let s = e.find((e) => e !== i && !e.isRun && e.entityId === o && e.when <= i.when + 5e3 && i.when - e.when <= xr);
+		s && (r.add(s), i.cause = {
+			...i.cause,
+			trigger: `${s.name} ${s.verb}`,
+			source: s
+		});
+	}
+	return e.filter((e) => !r.has(e));
+}
+function gr(e, t, n) {
+	return W(n) ? cn(e, t, U(n, e)) : t;
+}
+function _r(e, t) {
+	if (e.domain === "light") return 4;
+	if (e.domain === "binary_sensor") {
+		let n = e.entityId && t.states[e.entityId]?.attributes.device_class;
+		if (n && Tr.has(n)) return 4;
+	}
+	return 2;
+}
+function vr(e, t, n) {
+	if (!(n.group_device_actions ?? Y.group_device_actions)) return t;
+	let r = ar(n) * 6e4, i = U(n, e);
+	function a(t) {
+		if (t.rich || !t.entityId || i.has(t.entityId)) return;
+		let n = e.entities?.[t.entityId];
+		if (n) return n.device_id ? `device|${n.device_id}` : n.device_id === null ? `entity|${t.entityId}` : void 0;
+	}
+	let o = /* @__PURE__ */ new Map(), s = [];
+	for (let e of t) {
+		let t = a(e);
+		if (!t) continue;
+		let n = o.get(t);
+		if (n && n.oldest - e.when <= r) n.members.push(e), n.oldest = e.when;
+		else {
+			let n = {
+				members: [e],
+				oldest: e.when
+			};
+			o.set(t, n), s.push(n);
+		}
+	}
+	let c = /* @__PURE__ */ new Map();
+	for (let { members: t } of s) {
+		let n = Math.max(...t.map((t) => _r(t, e)));
+		if (t.length < n) continue;
+		let [r, ...i] = t;
+		c.set(r, {
+			...r,
+			key: `devgroup|${r.key}`,
+			group: [...i].reverse(),
+			groupCount: t.length
+		});
+		for (let e of i) c.set(e, null);
+	}
+	return c.size === 0 ? t : t.flatMap((e) => {
+		if (!c.has(e)) return [e];
+		let t = c.get(e);
+		return t ? [t] : [];
+	});
+}
+function yr(e, t, n, r, i, a, o) {
+	let s = r - rr(n) * 36e5, c = ir(n), l = n.collapse_repeats ?? Y.collapse_repeats, u = e.locale?.language, d = (a?.items ?? []).filter((e) => e.when >= s && e.when <= r + Cr), f = a ? {
+		items: d,
+		vacuums: a.vacuums
+	} : void 0, p = [...t], m = p.filter((e) => e.domain === "homeassistant" && e.message === "started").map((e) => e.when), h = U(n, e), ee = n.hide_unavailable ?? Y.hide_unavailable ? dr(p) : /* @__PURE__ */ new Set(), g = /* @__PURE__ */ new Map();
+	for (let e of p) {
+		let t = gt(nt(e) ? e.source ?? e.message?.replace(/^triggered by /, "") : e.context_event_type === "automation_triggered" || e.context_event_type === "script_started" ? e.context_source ?? e.context_message?.replace(/^triggered by /, "") : void 0);
+		t && g.set(t, [...g.get(t) ?? [], e.when]);
+	}
+	let te = (e) => !!e.entity_id && (g.get(e.entity_id) ?? []).some((t) => e.when <= t + 5 && t - e.when <= 60), _ = /* @__PURE__ */ new Set(), ne = (e) => (n.activity ?? Y.activity) === "meaningful" ? e.domain === "homeassistant" ? e.message === "stopped" && m.some((t) => t >= e.when && t - e.when <= 900) : rt(e) || te(e) || e.entity_id && h.has(e.entity_id) || ct.has(e.domain ?? e.entity_id?.split(".")[0] ?? "") ? !1 : m.some((t) => e.when >= t - 30 && e.when <= t + 180) : !1, v = /* @__PURE__ */ new Set(), y = /* @__PURE__ */ new Map();
+	for (let e of p) {
+		if (cr(e) !== "event" || !e.entity_id || e.state === void 0 || e.state === "unavailable" || e.state === "unknown") continue;
+		let t = `${e.entity_id}|${e.state}`, n = y.get(t);
+		n ? e.when < n.when ? (v.add(n), y.set(t, e)) : v.add(e) : y.set(t, e);
+	}
+	let b = p.filter((e) => !v.has(e)).filter((e) => {
+		let t = e.when * 1e3;
+		return t >= s && t <= r + Cr;
+	}).filter((t) => lr(t, n, i, e) ? !0 : W(n) && te(t) && lr(t, n, i, e, !0) ? (_.add(q(t)), !0) : !1).filter((e) => !ee.has(q(e))).filter((e) => !ne(e)).filter((e) => !mr(e, f)).sort((e, t) => t.when - e.when), x = n.automation_runs ?? Y.automation_runs, S = sn(nn(gr(e, dt(e, hr(Nt(e, [...b.map((t) => {
+		let r = fr(e, t, n);
+		return _.has(r.key) && (r.soft = !0), r;
+	}), ...d], x, n.state_color ?? Y.state_color, n.show_actions === !1 ? void 0 : o, h).sort((e, t) => t.when - e.when), x !== "all", h).filter((e) => !e.soft), n), n), n.chatty ?? Y.chatty, h, u, sr(n), or(n)), u), re = mn((W(n) ? En(e, S) : S).sort((e, t) => t.when - e.when), n), C = [], w = 0;
+	for (let e of re) {
+		let t = C[C.length - 1];
+		if (l && t && !e.rich && !t.rich && e.entityId && t.entityId === e.entityId && t.verb === e.verb && pr(t) === pr(e) && w - e.when <= Sr) t.count += 1, w = e.when;
+		else if (C.push(e), w = e.when, C.length > c) break;
+	}
+	let ie = vr(e, C, n).slice(0, c);
+	(n.order ?? Y.order) === "oldest_first" && ie.reverse();
+	let T = [];
+	for (let t of ie) {
+		let n = Fn(t.when), i = T[T.length - 1];
+		i && i.key === n || (i = {
+			key: n,
+			label: Vn(t.when, r, e),
+			items: []
+		}, T.push(i)), i.items.push(t);
+	}
+	return T;
+}
+function br(e) {
+	let t = e.text ?? `${e.name} ${e.verb}`;
+	e.count > 1 && (t += ` ${e.count} times`);
+	let n = e.cause;
+	return n?.actor && (t += ` by ${n.actor.name}`), n?.trigger && (t += `, triggered by ${n.trigger}`), e.details?.length && (t += ` (${e.details.join(", ")})`), e.effects?.length && (t += `. ${e.effects.map((e) => `${e.name} ${e.verb}`).join(". ")}`), t;
+}
+var Y, X, xr, Sr, Cr, wr, Tr, Er = t((() => {
+	Tt(), At(), Ft(), Yt(), ut(), dn(), gn(), Mn(), pt(), Un(), nr(), Y = {
+		hours_to_show: 24,
+		max_entries: 50,
+		order: "newest_first",
+		show_cause: !0,
+		show_avatars: !0,
+		show_day_headers: !0,
+		state_color: !0,
+		compact: !1,
+		time_display: "both",
+		tap_action: "more-info",
+		vacuum_details: !0,
+		hide_unavailable: !0,
+		activity: "meaningful",
+		automation_runs: "actions",
+		show_actions: !0,
+		chatty: "summarize",
+		chatty_min_events: 10,
+		chatty_gap_minutes: 60,
+		show_diagnostic: !1,
+		collapse_repeats: !0,
+		group_device_actions: !0,
+		group_window_minutes: 3
+	}, X = {
+		hours: [1, 720],
+		entries: [1, 500],
+		groupWindow: [1, 60],
+		chattyMinEvents: [2, 100],
+		chattyGap: [1, 180]
+	}, xr = 6e4, Sr = 6e5, Cr = 3e5, wr = /* @__PURE__ */ new Set(["unavailable", "unknown"]), Tr = /* @__PURE__ */ new Set([
+		"motion",
+		"occupancy",
+		"presence",
+		"moving"
+	]);
+}));
+pt(), Er();
+var Dr = 3e3;
+function Or(e, t, n, r, i, a) {
+	for (let o of e) {
+		let e = q(o);
+		lr(o, t, n, r, !1, !0) ? (a.delete(e), i.set(e, o)) : W(t) && !i.has(e) && lr(o, t, n, r, !0, !0) && a.set(e, o);
+	}
+	a.size > 500 && kr(a, 500);
+}
+function kr(e, t) {
+	if (e.size <= t) return;
+	let n = new Set([...e.entries()].sort((e, t) => t[1].when - e[1].when).slice(0, t).map(([e]) => e));
+	for (let t of [...e.keys()]) n.has(t) || e.delete(t);
+}
+// src/logbook.ts
+function Ar(e, t, n, r) {
+	let i = {
+		type: "logbook/event_stream",
+		start_time: n.toISOString()
+	};
+	return r && r.length > 0 && (i.entity_ids = r), e.connection.subscribeMessage((e) => t(e.events ?? []), i);
+}
 // src/trace.ts
-Et();
-var Dt = 200;
-function Ot(e) {
+dn();
+var jr = 200;
+function Mr(e) {
 	return typeof e == "string" ? e.split(",").map((e) => e.trim()) : Array.isArray(e) ? e.filter((e) => typeof e == "string") : [];
 }
-function kt(e) {
-	return typeof e == "string" && e.trim() ? gt(e.trim(), Dt) : void 0;
+function Nr(e) {
+	return typeof e == "string" && e.trim() ? en(e.trim(), jr) : void 0;
 }
-function At(e) {
+function Pr(e) {
 	let t = [];
 	for (let [n, r] of Object.entries(e.trace ?? {})) if (n.startsWith("action/") || n.startsWith("sequence/")) for (let e of r) {
 		let n = e.result?.params;
 		if (!n?.domain || !n.service) continue;
-		let r = n.service_data ?? {}, i = kt(r.message);
+		let r = n.service_data ?? {}, i = Nr(r.message);
 		if (!i) continue;
 		let a = `${n.domain}.${n.service}`;
 		if (n.domain === "tts") {
 			let e = [
-				...Ot(r.media_player_entity_id),
-				...Ot(r.entity_id),
-				...Ot(n.target?.entity_id)
+				...Mr(r.media_player_entity_id),
+				...Mr(r.entity_id),
+				...Mr(n.target?.entity_id)
 			].filter((e) => e.startsWith("media_player."));
 			t.push({
 				kind: "say",
@@ -1293,14 +2353,14 @@ function At(e) {
 		} else (n.domain === "notify" || n.domain === "persistent_notification") && t.push({
 			kind: "notify",
 			text: i,
-			title: kt(r.title),
+			title: Nr(r.title),
 			speakers: [],
 			service: a
 		});
 	}
 	return t;
 }
-function jt(e, t, n, r = 5e3) {
+function Fr(e, t, n, r = 5e3) {
 	let i, a = 1e400;
 	for (let o of e) {
 		let e = Date.parse(o.timestamp.start);
@@ -1310,7 +2370,7 @@ function jt(e, t, n, r = 5e3) {
 	}
 	return i;
 }
-var Mt = 45e3, Nt = 6e4, Pt = class {
+var Ir = 45e3, Lr = 6e4, Rr = class {
 	constructor(e) {
 		this.hass = e, this.lists = /* @__PURE__ */ new Map(), this.details = /* @__PURE__ */ new Map(), this.tried = /* @__PURE__ */ new Map(), this.inflight = /* @__PURE__ */ new Map();
 	}
@@ -1332,23 +2392,23 @@ var Mt = 45e3, Nt = 6e4, Pt = class {
 		}
 	}
 	lookup(e, t, n) {
-		let r = this.item(e), i = r && this.lists.get(`${r.domain}|${r.itemId}`), a = i && jt(i.runs, t, n);
+		let r = this.item(e), i = r && this.lists.get(`${r.domain}|${r.itemId}`), a = i && Fr(i.runs, t, n);
 		return r && a ? this.details.get(`${r.domain}|${r.itemId}|${a.run_id}`) : void 0;
 	}
 	ensure(e, t, n) {
 		let r = this.item(e);
 		if (!r) return;
-		let i = `${r.domain}|${r.itemId}`, a = this.lists.get(i), o = a && jt(a.runs, t, n);
+		let i = `${r.domain}|${r.itemId}`, a = this.lists.get(i), o = a && Fr(a.runs, t, n);
 		if (o && this.details.has(`${i}|${o.run_id}`)) return;
 		let s = `${i}|${o?.run_id ?? Math.floor(t / 6e4)}`, c = this.tried.get(s);
-		if (c && Date.now() - c < Nt) return;
+		if (c && Date.now() - c < Lr) return;
 		let l = this.inflight.get(s);
 		if (l) return l;
 		let u = (async () => {
 			this.tried.set(s, Date.now());
 			try {
 				let e = this.lists.get(i);
-				if (!e || Date.now() - e.at > Mt) {
+				if (!e || Date.now() - e.at > Ir) {
 					let t = await this.hass.callWS({
 						type: "trace/list",
 						domain: r.domain,
@@ -1359,7 +2419,7 @@ var Mt = 45e3, Nt = 6e4, Pt = class {
 						runs: Array.isArray(t) ? t : []
 					}, this.lists.set(i, e);
 				}
-				let a = jt(e.runs, t, n);
+				let a = Fr(e.runs, t, n);
 				if (a && !this.details.has(`${i}|${a.run_id}`)) {
 					let e = await this.hass.callWS({
 						type: "trace/get",
@@ -1375,212 +2435,7 @@ var Mt = 45e3, Nt = 6e4, Pt = class {
 		})();
 		return this.inflight.set(s, u), u;
 	}
-};
-// src/appearance.ts
-function Ft(e, t) {
-	return t || (e === "homeassistant" ? "mdi:home-assistant" : It);
-}
-function W(e, t, n, r, i) {
-	let a = "var(--state-icon-color, var(--primary-text-color))";
-	if (i && e === "vacuum" && r !== "alert" && r !== "unavailable") {
-		let e = "var(--state-vacuum-active-color, var(--teal-color, #009688))";
-		return n ? `var(--state-vacuum-${n}-color, ${e})` : e;
-	}
-	if (!i) return r === "unavailable" ? "var(--state-unavailable-color)" : a;
-	switch (r) {
-		case "unavailable": return "var(--state-unavailable-color, var(--disabled-text-color))";
-		case "alert": return "var(--error-color)";
-		case "inactive": return `var(--state-${e}-inactive-color, var(--state-inactive-color, ${a}))`;
-		case "active": {
-			let r = `var(--state-${e}-active-color, var(--state-active-color, ${a}))`, i = n ? `var(--state-${e}-${n}-color, ${r})` : r;
-			return t && n ? `var(--state-${e}-${t}-${n}-color, ${i})` : i;
-		}
-		default: return a;
-	}
-}
-var It, Lt, Rt, zt = t((() => {
-	It = "mdi:information-outline", Lt = {
-		user: "mdi:account",
-		automation: "mdi:robot",
-		script: "mdi:script-text",
-		scene: "mdi:palette",
-		service: "mdi:cog-play",
-		entity: "mdi:circle-medium",
-		other: "mdi:information-outline"
-	}, Rt = "var(--error-color)";
-}));
-// src/vacuum.ts
-function Bt(e) {
-	return Object.values(e.entities ?? {}).filter((e) => e.platform === "tapo_rv30" && e.entity_id.startsWith("vacuum.")).map((e) => e.entity_id);
-}
-function Vt(e) {
-	let t = e.match(/^(You started|Started) cleaning (.+?)\.(?: (.+))?$/s);
-	return t ? {
-		byUser: t[1] === "You started",
-		names: t[2],
-		why: t[3]?.replace(/\.$/, "")
-	} : { byUser: e.startsWith("You") };
-}
-function Ht(e, t, n) {
-	let r;
-	for (let i of e) {
-		if (i.kind !== "start" || n.has(i)) continue;
-		let e = Math.abs(i.ts - t);
-		e <= Qt && (!r || e < Math.abs(r.ts - t)) && (r = i);
-	}
-	return r;
-}
-function Ut(e) {
-	let t = e.match(/^(.+?) came home: (.*?)\.?$/s);
-	return t ? {
-		people: t[1],
-		note: t[2]
-	} : void 0;
-}
-function Wt(e, t) {
-	let n = t.split(/, | and /).map((e) => e.trim()), r = n.length === 1 ? Object.values(e.states).find((e) => e.entity_id.startsWith("person.") && e.attributes.friendly_name === n[0]) : void 0;
-	return {
-		kind: "user",
-		name: t,
-		entityId: r?.entity_id,
-		picture: r?.attributes.entity_picture
-	};
-}
-function Gt() {
-	return {
-		kind: "other",
-		name: "Cleaning planner",
-		icon: "mdi:calendar-clock"
-	};
-}
-function Kt(e) {
-	return {
-		kind: "user",
-		name: e.user?.name ?? "You"
-	};
-}
-function qt(e) {
-	let t = [];
-	return e.minutes != null && t.push(`${e.minutes} min`), e.area != null && t.push(`${e.area} m²`), e.emptied_bin && t.push("bin emptied"), t;
-}
-function Jt(e, t, n) {
-	let r = e.states[t.entityId]?.attributes.friendly_name ?? t.entityId, i = n.state_color ?? !0, a = [], o = /* @__PURE__ */ new Set(), s = {
-		entityId: t.entityId,
-		domain: "vacuum",
-		name: r,
-		isPerson: !1,
-		isRun: !1,
-		count: 1,
-		rich: !0,
-		fixedIcon: !0
-	};
-	for (let n of t.runs) {
-		let r = Ht(t.log, n.started, o);
-		r && o.add(r);
-		let c = r ? Vt(r.text) : void 0, l = !!n.error, u;
-		r && c ? u = {
-			actor: c.byUser ? Kt(e) : Gt(),
-			trigger: c.why
-		} : n.start_type != null && Yt[n.start_type] && (u = { actor: {
-			kind: "other",
-			name: Yt[n.start_type],
-			icon: "mdi:gesture-tap"
-		} }), a.push({
-			...s,
-			key: `vac|${t.entityId}|start|${n.started}`,
-			when: n.started * 1e3,
-			verb: c?.names ? `started cleaning ${c.names}` : "started cleaning",
-			tone: "active",
-			phase: "start",
-			icon: "mdi:robot-vacuum",
-			details: n.rule_name ? [`preset “${n.rule_name}”`] : void 0,
-			cause: u,
-			accent: W("vacuum", void 0, "cleaning", "active", i)
-		});
-		let d = (n.started + (n.minutes ?? 0) * 60) * 1e3;
-		a.push({
-			...s,
-			key: `vac|${t.entityId}|finish|${n.started}`,
-			when: Math.max(d, n.started * 1e3 + 1e3),
-			verb: l ? `stopped with error ${n.error}` : c?.names ? `finished cleaning ${c.names}` : "finished cleaning",
-			tone: l ? "alert" : "inactive",
-			phase: "finish",
-			icon: l ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
-			details: qt(n),
-			accent: l ? Rt : W("vacuum", void 0, "docked", "inactive", i)
-		});
-	}
-	let c = t.log.filter((e) => e.kind === "return"), l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Set();
-	for (let e of t.log.filter((e) => e.kind === "docked")) {
-		let t = c.find((t) => !u.has(t) && t.ts <= e.ts && e.ts - t.ts <= 1800);
-		t && (l.set(e, t), u.add(t));
-	}
-	let d = new Set(t.runs.map((e) => e.started));
-	for (let n of t.log) {
-		if (!Zt.has(n.kind) || o.has(n) || n.kind === "done" && t.runs.length > 0 || n.kind === "start" && [...d].some((e) => Math.abs(e - n.ts) <= Qt) || u.has(n)) continue;
-		let r = n.kind === "start" ? Vt(n.text) : void 0, c = n.kind === "docked" ? l.get(n) : void 0, f = c ? Ut(c.text) : void 0;
-		if (f) {
-			a.push({
-				...s,
-				key: `vac|${t.entityId}|log|${n.ts}|docked`,
-				when: n.ts * 1e3,
-				verb: "was sent home",
-				tone: "neutral",
-				icon: "mdi:robot-vacuum",
-				details: [f.note.charAt(0).toUpperCase() + f.note.slice(1)],
-				cause: {
-					actor: Wt(e, f.people),
-					trigger: "coming home"
-				},
-				accent: W("vacuum", void 0, "docked", "inactive", i)
-			});
-			continue;
-		}
-		let p = n.kind === "error" ? "alert" : n.kind === "start" ? "active" : "neutral";
-		a.push({
-			...s,
-			key: `vac|${t.entityId}|log|${n.ts}|${n.kind}`,
-			when: n.ts * 1e3,
-			verb: r?.names ? `started cleaning ${r.names}` : "",
-			text: r?.names ? void 0 : n.text.replace(/\.$/, ""),
-			tone: p,
-			phase: n.kind === "start" ? "start" : n.kind === "done" ? "finish" : void 0,
-			icon: n.kind === "error" ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
-			cause: {
-				actor: r?.byUser ? Kt(e) : Gt(),
-				trigger: r?.why
-			},
-			accent: p === "alert" ? Rt : W("vacuum", void 0, "cleaning", p === "active" ? "active" : "neutral", i)
-		});
-	}
-	return a;
-}
-var Yt, Xt, Zt, Qt, $t = t((() => {
-	zt(), Yt = {
-		0: "the robot button",
-		1: "the Tapo app",
-		2: "Alexa",
-		3: "Google Assistant",
-		4: "the robot's schedule",
-		5: "an automation",
-		6: "IFTTT",
-		7: "Alice"
-	}, Xt = {
-		cleaning: "start",
-		docked: "finish"
-	}, Zt = /* @__PURE__ */ new Set([
-		"start",
-		"done",
-		"override",
-		"return",
-		"docked",
-		"skip",
-		"error"
-	]), Qt = 300;
-}));
-// src/styles.ts
-$t();
-var en = l`
+}, zr = l`
   :host {
     display: block;
     height: 100%;
@@ -2001,1022 +2856,6 @@ var en = l`
     }
   }
 `;
-// src/targets.ts
-function G(e) {
-	return e == null ? [] : Array.isArray(e) ? e : [e];
-}
-function tn(e) {
-	return e ? Object.values(e).some((e) => G(e).length > 0) : !1;
-}
-function nn(e, t) {
-	let n = /* @__PURE__ */ new Set(), r = e.entities ?? {}, i = e.devices ?? {}, a = e.areas ?? {}, o = new Set(G(t.area_id));
-	for (let e of G(t.floor_id)) for (let t of Object.values(a)) t.floor_id === e && o.add(t.area_id);
-	let s = new Set(G(t.device_id)), c = new Set(G(t.label_id));
-	for (let e of G(t.entity_id)) n.add(e);
-	for (let e of Object.values(r)) {
-		let t = e.device_id ? i[e.device_id] : void 0, r = e.area_id ?? t?.area_id ?? void 0;
-		r && o.has(r) && n.add(e.entity_id), e.device_id && s.has(e.device_id) && n.add(e.entity_id), e.labels?.some((e) => c.has(e)) && n.add(e.entity_id), t?.labels?.some((e) => c.has(e)) && n.add(e.entity_id);
-	}
-	return n;
-}
-// src/context.ts
-function rn(e, t) {
-	return t.replace(mn, (t) => e.states[t]?.attributes.friendly_name ?? t);
-}
-function an(e, t) {
-	for (let [n, r] of Object.entries(e.states)) if (n.startsWith("person.") && r.attributes.user_id === t) return {
-		entityId: n,
-		name: r.attributes.friendly_name ?? n,
-		picture: r.attributes.entity_picture
-	};
-}
-function on(e) {
-	if (e) return e.match(/\b[a-z_]+\.[a-z0-9_]+\b/)?.[0];
-}
-function sn(e) {
-	if (e.context_source) return e.context_source;
-	if (e.context_message?.startsWith("triggered by ")) return e.context_message.slice(13);
-}
-function cn(e, t) {
-	return e.replace(/event 'automation_triggered'/g, H("another automation", t));
-}
-function ln(e, t) {
-	let n = t.context_source;
-	return !n && t.context_message?.startsWith("triggered by ") && (n = t.context_message.slice(13)), n ? cn(rn(e, n), e.locale?.language) : void 0;
-}
-function un(e, t) {
-	let n = an(e, t);
-	return n ? {
-		kind: "user",
-		name: n.name,
-		entityId: n.entityId,
-		picture: n.picture
-	} : e.user && e.user.id === t ? {
-		kind: "user",
-		name: e.user.name
-	} : {
-		kind: "user",
-		name: H("A user", e.locale?.language)
-	};
-}
-function dn(e, t, n) {
-	return (t ? e.states[t]?.attributes.friendly_name : void 0) ?? n ?? t ?? "Unknown";
-}
-function fn(e, t) {
-	let n = t.context_event_type;
-	if (n === "automation_triggered" || n === "script_started") return {
-		actor: {
-			kind: n === "automation_triggered" ? "automation" : "script",
-			name: dn(e, t.context_entity_id, t.context_name ?? t.context_entity_id_name),
-			entityId: t.context_entity_id
-		},
-		trigger: ln(e, t),
-		triggerEntityId: on(sn(t))
-	};
-	if (t.context_user_id) {
-		let n = un(e, t.context_user_id);
-		return t.context_domain && t.context_service && (n.detail = `${t.context_domain}.${t.context_service}`), { actor: n };
-	}
-	if (n === "call_service" && t.context_domain && t.context_service) {
-		let n = `${t.context_domain}.${t.context_service}`;
-		return t.context_domain === "scene" ? { actor: {
-			kind: "scene",
-			name: H("A scene", e.locale?.language),
-			detail: n
-		} } : { actor: {
-			kind: "service",
-			name: n,
-			detail: n
-		} };
-	}
-	if (n === "logbook_entry" && t.context_name) return { actor: {
-		kind: "other",
-		name: t.context_name
-	} };
-	if (t.context_entity_id) return { actor: {
-		kind: "entity",
-		name: dn(e, t.context_entity_id, t.context_entity_id_name),
-		entityId: t.context_entity_id,
-		detail: t.context_message
-	} };
-	if (t.context_name) return { actor: {
-		kind: "other",
-		name: t.context_name
-	} };
-}
-function pn(e, t) {
-	let n = t.source ?? (t.message?.startsWith("triggered by ") ? t.message.slice(13) : void 0);
-	return n ? cn(rn(e, n), e.locale?.language) : void 0;
-}
-var mn, hn = t((() => {
-	U(), mn = /\b([a-z_]+)\.([a-z0-9_]+)\b/g;
-}));
-// src/runs.ts
-function gn(e, t) {
-	return t.map((t) => e.states[t]?.attributes.friendly_name ?? t).join(", ");
-}
-function _n(e, t, n, r, i, a, o) {
-	let s = r.kind === "say", c = e.locale?.language;
-	return {
-		key: `action|${t.key}|${i}`,
-		when: t.when,
-		entityId: s ? r.speakers[0] : void 0,
-		domain: s ? "media_player" : "notify",
-		name: s ? r.speakers.length ? gn(e, r.speakers) : H("Speaker", c) : H("Notification", c),
-		verb: s ? H("said “{text}”", c, { text: r.text }) : H("sent “{text}”", c, { text: `${r.title ? `${r.title}: ` : ""}${r.text}` }),
-		tone: "active",
-		icon: s ? "mdi:bullhorn" : "mdi:bell-ring",
-		fixedIcon: !0,
-		isPerson: !1,
-		isRun: !1,
-		count: 1,
-		rich: !0,
-		cause: {
-			actor: n,
-			by: o,
-			trigger: t.cause?.trigger,
-			triggerEntityId: t.cause?.triggerEntityId
-		},
-		accent: W("media_player", void 0, "playing", "active", a)
-	};
-}
-function vn(e, t, n, r, i, a = /* @__PURE__ */ new Set()) {
-	let o = /* @__PURE__ */ new Set(), s = [];
-	for (let c of t) {
-		if (!c.isRun || c.rich || (n !== "all" && !(c.entityId && a.has(c.entityId)) && o.add(c), n === "none" || !i)) continue;
-		let l = i(c) ?? [], u = c.domain === "script" ? "script" : "automation", d = {
-			kind: u,
-			name: c.name,
-			entityId: c.entityId,
-			icon: Lt[u]
-		}, f = c.cause?.actor?.kind === "user" ? c.cause.actor : void 0, p = f ? d : c.cause?.actor ?? d, m = /* @__PURE__ */ new Set([c.entityId, p.entityId]);
-		l.forEach((n, i) => {
-			s.push(_n(e, c, p, n, i, r, f));
-			for (let e of t) e !== c && e.entityId && n.speakers.includes(e.entityId) && m.has(e.cause?.actor?.entityId) && Math.abs(e.when - c.when) <= yn && o.add(e);
-		});
-	}
-	return [...t.filter((e) => !o.has(e)), ...s];
-}
-var yn, bn = t((() => {
-	zt(), U(), yn = 9e4;
-}));
-// src/relevance.ts
-function K(e, t) {
-	let n = kn.get(e);
-	if (n && n.entities === t?.entities && n.devices === t?.devices) return n.ids;
-	let r = new Set([e.target?.entity_id ?? [], e.also_show_entities ?? []].flat());
-	if (t && e.also_show_labels?.length) for (let n of nn(t, { label_id: e.also_show_labels })) r.add(n);
-	return kn.set(e, {
-		entities: t?.entities,
-		devices: t?.devices,
-		ids: r
-	}), r;
-}
-function xn(e, t, n) {
-	if (!e.hide_devices?.length) return !1;
-	let r = t?.entities?.[n]?.device_id;
-	return !r || !e.hide_devices.includes(r) ? !1 : !K(e, t).has(n);
-}
-function Sn(e) {
-	let t = e.domain ?? e.entity_id?.split(".")[0];
-	return (t === "automation" || t === "script") && e.state === void 0 && e.message !== void 0;
-}
-function Cn(e) {
-	return !!(e.context_user_id || e.context_event_type || e.context_entity_id || e.context_name || e.context_service);
-}
-function wn(e, t, n) {
-	let r = e.domain ?? e.entity_id?.split(".")[0] ?? "homeassistant";
-	if (e.entity_id && K(t, n).has(e.entity_id) || t.also_show_domains?.includes(r) || t.include_domains?.length || Sn(e)) return !0;
-	if (En.has(r)) return !!e.context_user_id;
-	if (r === "binary_sensor") {
-		let t = e.entity_id && n?.states[e.entity_id]?.attributes.device_class;
-		return t ? Dn.has(t) : Cn(e);
-	}
-	return Tn.has(r);
-}
-var Tn, En, Dn, On, kn, An = t((() => {
-	Tn = /* @__PURE__ */ new Set([
-		"light",
-		"switch",
-		"fan",
-		"cover",
-		"lock",
-		"climate",
-		"humidifier",
-		"water_heater",
-		"valve",
-		"siren",
-		"alarm_control_panel",
-		"media_player",
-		"vacuum",
-		"lawn_mower",
-		"person",
-		"device_tracker",
-		"scene",
-		"event",
-		"doorbell",
-		"homeassistant"
-	]), En = /* @__PURE__ */ new Set([
-		"input_boolean",
-		"input_select",
-		"input_number",
-		"input_text",
-		"input_datetime",
-		"input_button",
-		"button",
-		"counter",
-		"timer",
-		"group",
-		"remote",
-		"automation",
-		"script"
-	]), Dn = /* @__PURE__ */ new Set([
-		"door",
-		"garage_door",
-		"opening",
-		"window",
-		"lock",
-		"motion",
-		"moving",
-		"occupancy",
-		"presence",
-		"smoke",
-		"gas",
-		"carbon_monoxide",
-		"moisture",
-		"problem",
-		"safety",
-		"tamper",
-		"vibration",
-		"sound",
-		"plug"
-	]), On = /* @__PURE__ */ new Set([
-		"person",
-		"device_tracker",
-		"homeassistant"
-	]), kn = /* @__PURE__ */ new WeakMap();
-}));
-// src/colors.ts
-function jn(e) {
-	let t = e.trim();
-	return t in Pn ? `var(--${t}-color, ${Pn[t]})` : t === "primary" ? "var(--primary-color)" : t;
-}
-function Mn(e, t, n) {
-	if (!e?.length) return;
-	let r, i;
-	for (let a of e) a?.match && a.color && (a.match.includes(".") ? a.match === t && (i = a.color) : a.match === n && (r = a.color));
-	let a = i ?? r;
-	return a ? jn(a) : void 0;
-}
-function Nn(e, t) {
-	let n = t.colors;
-	if (!n?.length) return e;
-	for (let t of e) {
-		let e = Mn(n, t.entityId, t.domain);
-		e && (t.accent = e);
-		for (let e of t.effects ?? []) {
-			let t = Mn(n, e.entityId, e.domain);
-			t && (e.accent = t);
-		}
-	}
-	return e;
-}
-var Pn, Fn = t((() => {
-	Pn = {
-		red: "#f44336",
-		pink: "#e91e63",
-		purple: "#926bc7",
-		"deep-purple": "#6e41ab",
-		indigo: "#3f51b5",
-		blue: "#2196f3",
-		"light-blue": "#03a9f4",
-		cyan: "#00bcd4",
-		teal: "#009688",
-		green: "#4caf50",
-		"light-green": "#8bc34a",
-		lime: "#cddc39",
-		yellow: "#ffeb3b",
-		amber: "#ffc107",
-		orange: "#ff9800",
-		"deep-orange": "#ff6f22",
-		brown: "#795548",
-		"light-grey": "#bdbdbd",
-		grey: "#9e9e9e",
-		"dark-grey": "#606060",
-		"blue-grey": "#607d8b",
-		black: "#000000",
-		white: "#ffffff"
-	};
-}));
-// src/effects.ts
-function In(e) {
-	return {
-		key: e.key,
-		domain: e.domain,
-		name: e.name,
-		verb: e.verb,
-		entityId: e.entityId,
-		icon: e.icon,
-		fixedIcon: e.fixedIcon,
-		stateValue: e.stateValue,
-		accent: e.accent,
-		details: e.details
-	};
-}
-function Ln(e) {
-	let t = /* @__PURE__ */ new Set(), n = [];
-	for (let r of e) {
-		let e = r.cause?.actor, i = e?.entityId ?? e?.name;
-		e && (e.kind === "automation" || e.kind === "script") && i && !t.has(i) && (t.add(i), n.push(e));
-	}
-	return n;
-}
-function Rn(e, t) {
-	return e.domain === "script" && !e.isRun && (e.verb === H("was turned on", t) || e.verb === H("was turned off", t));
-}
-function zn(e, t) {
-	let n = /* @__PURE__ */ new Map();
-	for (let r of e) {
-		let e = r.entityId ?? r.name;
-		n.has(e) || n.set(e, {
-			...r,
-			verb: H("ran", t),
-			stateValue: void 0,
-			tone: "active"
-		});
-	}
-	return [...n.values()];
-}
-function Bn(e) {
-	let t = [];
-	for (let n of e) {
-		let e = t[t.length - 1];
-		e && e.name === n.name && e.verb === n.verb && (e.details ?? []).join() === (n.details ?? []).join() ? e.count = (e.count ?? 1) + 1 : t.push({ ...n });
-	}
-	return t;
-}
-function Vn(e) {
-	let t = e.find((e) => e.cause?.by)?.cause?.by, n = Hn(e);
-	return t || n ? {
-		actor: t,
-		...n
-	} : void 0;
-}
-function Hn(e) {
-	let t = e.find((e) => e.cause?.trigger);
-	return t ? {
-		trigger: t.cause.trigger,
-		triggerEntityId: t.cause.triggerEntityId
-	} : void 0;
-}
-function Un(e, t) {
-	let n = e.cause, r = n?.triggerEntityId ?? n?.source?.entityId;
-	return r ? `entity|${r}` : t && n?.trigger ? `text|${n.trigger}` : void 0;
-}
-function Wn(e) {
-	return e.flatMap((e) => {
-		let t = e.some((e) => e.cause?.triggerEntityId ?? e.cause?.source?.entityId), n = (e) => Un(e, !t), r = e.filter((e) => n(e)), i = new Set(r.map((e) => n(e)));
-		if (i.size <= 1) return [e];
-		let a = new Map([...i].map((e) => [e, []]));
-		for (let t of e) {
-			let e = n(t);
-			if (!e) {
-				let i = 1e400;
-				for (let a of r) {
-					let r = Math.abs(a.when - t.when);
-					r < i && (i = r, e = n(a));
-				}
-			}
-			a.get(e).push(t);
-		}
-		return [...a.values()];
-	});
-}
-function Gn(e, t) {
-	let n = e.locale?.language, r = /* @__PURE__ */ new Map();
-	for (let e of t) {
-		let t = e.cause?.actor;
-		if (!t?.entityId || t.kind !== "automation" && t.kind !== "script" || e.effects) continue;
-		let n = t.entityId, i = r.get(n);
-		i ? i.push(e) : r.set(n, [e]);
-	}
-	let i = /* @__PURE__ */ new Set(), a = [], o = t.filter((e) => !e.rich && e.cause?.actor?.kind === "service");
-	for (let [, e] of r) {
-		let r = [...e].sort((e, t) => e.when - t.when), s = [];
-		for (let e of r) {
-			let t = s[s.length - 1];
-			t && e.when - t[t.length - 1].when <= qn ? t.push(e) : s.push([e]);
-		}
-		for (let e of Wn(s)) {
-			e.sort((e, t) => e.when - t.when);
-			let r = e.find((e) => e.cause?.source)?.cause?.source, s = e.filter((e) => Rn(e, n)), c = e.filter((e) => !s.includes(e));
-			if (c.length === 0) continue;
-			let l = c.some((e) => e.cause?.by);
-			if (c.length < 2 && r?.cause?.actor?.kind !== "user" && !r?.soft && !l) continue;
-			e.splice(0, e.length, ...c);
-			for (let t of o) !i.has(t) && !e.includes(t) && t.when >= e[0].when - Jn && t.when <= e[e.length - 1].when + Yn && e.push(t);
-			e.sort((e, t) => e.when - t.when);
-			let u = e[0], d = Ln(e), f = Bn([...e, ...zn(s, n)].sort((e, t) => e.when - t.when).map(In)), p;
-			if (r) p = {
-				...r,
-				soft: void 0,
-				key: `group|${r.key}|${u.key}`,
-				effects: f,
-				via: d,
-				count: 1,
-				rich: !0
-			};
-			else {
-				let t = d[0], r = t.kind === "script" ? "script" : "automation";
-				p = {
-					key: `group|${u.key}`,
-					when: u.when,
-					entityId: t.entityId,
-					domain: r,
-					name: t.name,
-					verb: H("ran", n),
-					tone: "active",
-					icon: Lt[r],
-					isPerson: !1,
-					isRun: !1,
-					count: 1,
-					rich: !0,
-					cause: Vn(e),
-					effects: f,
-					accent: W(r, void 0, "on", "active", !0)
-				};
-			}
-			for (let t of [...e, ...s]) i.add(t);
-			if (!r) for (let r of t) Rn(r, n) && r.entityId === p.entityId && r.when >= u.when - Xn && r.when <= e[e.length - 1].when + Xn && i.add(r);
-			a.push(p);
-		}
-	}
-	return Kn(i.size ? [...t.filter((e) => !i.has(e)), ...a] : t, n);
-}
-function Kn(e, t) {
-	let n = e.filter((e) => Rn(e, t));
-	if (!n.length) return e;
-	let r = n.filter((e) => e.verb === H("was turned on", t)), i = /* @__PURE__ */ new Set();
-	return e.map((e) => {
-		if (!n.includes(e)) return e;
-		let a = e.entityId ?? e.name;
-		return e.verb === H("was turned on", t) ? {
-			...e,
-			verb: H("ran", t),
-			stateValue: void 0,
-			tone: "active"
-		} : (r.some((t) => (t.entityId ?? t.name) === a && t.when <= e.when) && i.add(e), e);
-	}).filter((e) => !i.has(e));
-}
-var qn, Jn, Yn, Xn, Zn = t((() => {
-	zt(), U(), qn = 3e4, Jn = 5e3, Yn = 1e4, Xn = 3e4;
-}));
-// src/people.ts
-function Qn(e) {
-	return (e.activity ?? "meaningful") === "meaningful" && !e.include_domains?.length;
-}
-function $n(e, t, n) {
-	if (!Qn(n)) return t;
-	let r = K(n, e);
-	for (let n of t) {
-		if (n.domain !== "person" || !n.entityId) continue;
-		let r = e.states[n.entityId]?.attributes.device_trackers;
-		if (!Array.isArray(r)) continue;
-		let i = t.find((e) => e.domain === "device_tracker" && e.entityId && r.includes(e.entityId) && e.verb === n.verb && Math.abs(e.when - n.when) <= er);
-		i && !n.cause?.actor && (n.cause = {
-			trigger: `device ${i.name}`,
-			triggerEntityId: i.entityId
-		});
-	}
-	return t.filter((e) => !(e.domain === "device_tracker" && !(e.entityId && r.has(e.entityId))));
-}
-var er, tr = t((() => {
-	An(), er = 6e4;
-}));
-// src/state-message.ts
-function nr(e, t, n) {
-	if (t) {
-		let e = fr[t];
-		if (e) return {
-			verb: H(e[0], n),
-			tone: e[1]
-		};
-		let r = t.replace(/_/g, " ");
-		return {
-			verb: H("reported {text}", n, { text: r }),
-			tone: /(error|fail)/i.test(r) ? "alert" : "active"
-		};
-	}
-	return {
-		verb: H((e ? pr[e] : void 0) ?? "detected an event", n),
-		tone: "active"
-	};
-}
-function rr(e) {
-	let t = e.replace(/_/g, " ");
-	return t.charAt(0).toUpperCase() + t.slice(1);
-}
-function ir(e, t, n) {
-	let r = e.states[t];
-	if (r && e.formatEntityState) try {
-		let t = e.formatEntityState({
-			...r,
-			state: n
-		}, n);
-		if (t) return t;
-	} catch {}
-	let i = r?.attributes.unit_of_measurement;
-	return n !== "" && !Number.isNaN(Number(n)) ? i ? `${n} ${i}` : n : rr(n);
-}
-function ar(e, t) {
-	return Object.values(e.states).find((e) => e.entity_id.startsWith("zone.") && (e.attributes.friendly_name ?? "").toLowerCase() === t.toLowerCase())?.attributes.friendly_name ?? rr(t);
-}
-function or(e, t, n, r, i) {
-	let a = e.locale?.language;
-	if (r === "unavailable") return {
-		verb: H("became unavailable", a),
-		tone: "unavailable"
-	};
-	if (r === "unknown") return {
-		verb: H("became unknown", a),
-		tone: "neutral"
-	};
-	let o = (n ? e.states[n] : void 0)?.attributes.device_class;
-	if (t === "event") return nr(o, i, a);
-	if (ur.has(t)) return r === "home" ? {
-		verb: H("arrived home", a),
-		tone: "active"
-	} : r === "not_home" ? {
-		verb: H("left home", a),
-		tone: "inactive"
-	} : {
-		verb: H("arrived at {zone}", a, { zone: ar(e, r) }),
-		tone: "active"
-	};
-	if (t === "binary_sensor" && o && sr[o]) {
-		let [e, t, n, i] = sr[o];
-		if (r === "on") return {
-			verb: H(e, a),
-			tone: n ?? "active"
-		};
-		if (r === "off") return {
-			verb: H(t, a),
-			tone: i ?? "inactive"
-		};
-	}
-	let s = cr[t]?.[r];
-	if (s) return {
-		verb: H(s[0], a),
-		tone: s[1]
-	};
-	if (dr.has(t)) return {
-		verb: H("was pressed", a),
-		tone: "active"
-	};
-	if (t === "scene") return {
-		verb: H("was activated", a),
-		tone: "active"
-	};
-	if (t === "climate" && r === "off") return {
-		verb: H("was turned off", a),
-		tone: "inactive"
-	};
-	if (lr.has(t) || r === "on" || r === "off") {
-		if (r === "on") return {
-			verb: H("was turned on", a),
-			tone: "active"
-		};
-		if (r === "off") return {
-			verb: H("was turned off", a),
-			tone: "inactive"
-		};
-	}
-	return {
-		verb: H("changed to {value}", a, { value: gt(n ? ir(e, n, r) : rr(r), 80) }),
-		tone: "neutral"
-	};
-}
-var sr, cr, lr, ur, dr, fr, pr, mr = t((() => {
-	Et(), U(), sr = {
-		door: ["was opened", "was closed"],
-		garage_door: ["was opened", "was closed"],
-		opening: ["was opened", "was closed"],
-		window: ["was opened", "was closed"],
-		lock: ["was unlocked", "was locked"],
-		motion: ["detected motion", "motion cleared"],
-		moving: ["started moving", "stopped moving"],
-		occupancy: ["detected occupancy", "occupancy cleared"],
-		presence: ["detected presence", "presence cleared"],
-		smoke: [
-			"detected smoke",
-			"smoke cleared",
-			"alert"
-		],
-		gas: [
-			"detected gas",
-			"gas cleared",
-			"alert"
-		],
-		carbon_monoxide: [
-			"detected carbon monoxide",
-			"carbon monoxide cleared",
-			"alert"
-		],
-		moisture: [
-			"detected moisture",
-			"became dry",
-			"alert"
-		],
-		problem: [
-			"reported a problem",
-			"problem resolved",
-			"alert"
-		],
-		safety: [
-			"is unsafe",
-			"is safe",
-			"alert"
-		],
-		tamper: [
-			"detected tampering",
-			"tampering cleared",
-			"alert"
-		],
-		connectivity: ["connected", "disconnected"],
-		plug: ["was plugged in", "was unplugged"],
-		power: ["detected power", "lost power"],
-		battery: [
-			"reported low battery",
-			"battery is normal",
-			"alert"
-		],
-		battery_charging: ["started charging", "stopped charging"],
-		cold: ["got cold", "is no longer cold"],
-		heat: ["got hot", "is no longer hot"],
-		light: ["detected light", "no longer detects light"],
-		sound: ["detected sound", "no longer detects sound"],
-		vibration: ["detected vibration", "vibration cleared"],
-		running: ["started running", "stopped running"],
-		update: ["has an update available", "is up to date"]
-	}, cr = {
-		lock: {
-			locked: ["was locked", "active"],
-			unlocked: ["was unlocked", "inactive"],
-			locking: ["is locking", "neutral"],
-			unlocking: ["is unlocking", "neutral"],
-			open: ["was opened", "inactive"],
-			opening: ["is opening", "neutral"],
-			jammed: ["is jammed", "alert"]
-		},
-		cover: {
-			open: ["was opened", "active"],
-			closed: ["was closed", "inactive"],
-			opening: ["started opening", "neutral"],
-			closing: ["started closing", "neutral"]
-		},
-		alarm_control_panel: {
-			disarmed: ["was disarmed", "inactive"],
-			armed_home: ["was armed (home)", "active"],
-			armed_away: ["was armed (away)", "active"],
-			armed_night: ["was armed (night)", "active"],
-			armed_vacation: ["was armed (vacation)", "active"],
-			armed_custom_bypass: ["was armed (custom bypass)", "active"],
-			pending: ["is pending", "neutral"],
-			arming: ["is arming", "neutral"],
-			disarming: ["is disarming", "neutral"],
-			triggered: ["was triggered", "alert"]
-		},
-		media_player: {
-			playing: ["started playing", "active"],
-			paused: ["paused", "neutral"],
-			idle: ["is idle", "inactive"],
-			buffering: ["is buffering", "neutral"],
-			standby: ["went to standby", "inactive"],
-			off: ["was turned off", "inactive"],
-			on: ["was turned on", "active"]
-		},
-		vacuum: {
-			cleaning: ["started cleaning", "active"],
-			docked: ["returned to its dock", "inactive"],
-			returning: ["is returning to its dock", "neutral"],
-			paused: ["paused", "neutral"],
-			idle: ["is idle", "inactive"],
-			error: ["reported an error", "alert"]
-		},
-		lawn_mower: {
-			mowing: ["started mowing", "active"],
-			docked: ["returned to its dock", "inactive"],
-			paused: ["paused", "neutral"],
-			returning: ["is returning to its dock", "neutral"],
-			error: ["reported an error", "alert"]
-		},
-		timer: {
-			active: ["started", "active"],
-			paused: ["paused", "neutral"],
-			idle: ["finished", "inactive"]
-		},
-		sun: {
-			above_horizon: ["rose", "active"],
-			below_horizon: ["set", "inactive"]
-		}
-	}, lr = /* @__PURE__ */ new Set([
-		"light",
-		"switch",
-		"fan",
-		"input_boolean",
-		"humidifier",
-		"siren",
-		"remote",
-		"group",
-		"schedule",
-		"valve",
-		"water_heater",
-		"automation",
-		"binary_sensor",
-		"calendar",
-		"update"
-	]), ur = /* @__PURE__ */ new Set(["person", "device_tracker"]), dr = /* @__PURE__ */ new Set([
-		"button",
-		"input_button",
-		"doorbell"
-	]), fr = {
-		ring: ["rang", "active"],
-		motion: ["detected motion", "active"],
-		camera_motion: ["detected motion", "active"],
-		person: ["detected a person", "active"],
-		camera_person: ["detected a person", "active"],
-		sound: ["detected sound", "active"],
-		camera_sound: ["detected sound", "active"],
-		press: ["was pressed", "active"],
-		initial_press: ["was pressed", "active"],
-		single_press: ["was pressed", "active"],
-		short_press: ["was pressed", "active"],
-		double_press: ["was double-pressed", "active"],
-		triple_press: ["was triple-pressed", "active"],
-		long_press: ["was long-pressed", "active"]
-	}, pr = {
-		doorbell: "rang",
-		motion: "detected motion",
-		button: "was pressed"
-	};
-}));
-// src/timeline.ts
-function q(e) {
-	return [
-		e.when,
-		e.entity_id ?? e.name,
-		e.state ?? e.message,
-		e.context_id
-	].map((e) => e ?? "").join("|");
-}
-function J(e, [t, n], r) {
-	let i = typeof e == "number" ? e : Number(e);
-	return Number.isFinite(i) ? Math.min(n, Math.max(t, Math.round(i))) : r;
-}
-function hr(e) {
-	return J(e.hours_to_show, X.hours, Y.hours_to_show);
-}
-function gr(e) {
-	return J(e.max_entries, X.entries, Y.max_entries);
-}
-function _r(e) {
-	return J(e.group_window_minutes, X.groupWindow, Y.group_window_minutes);
-}
-function vr(e) {
-	return J(e.chatty_min_events, X.chattyMinEvents, Y.chatty_min_events);
-}
-function yr(e) {
-	return J(e.chatty_gap_minutes, X.chattyGap, Y.chatty_gap_minutes);
-}
-function br(e) {
-	return e.domain ?? e.entity_id?.split(".")[0] ?? "homeassistant";
-}
-function xr(e, t, n, r, i = !1, a = !1) {
-	let o = br(e);
-	if (!i && r && e.entity_id && !(t.show_diagnostic ?? Y.show_diagnostic)) {
-		let n = r.entities?.[e.entity_id], i = K(t, r).has(e.entity_id);
-		if (n && (n.entity_category || n.hidden) && !i) return !1;
-	}
-	return !(n && (!e.entity_id || !n.has(e.entity_id)) || e.entity_id && t.exclude_entities?.includes(e.entity_id) || t.include_domains?.length && !t.include_domains.includes(o) || t.exclude_domains?.includes(o) || e.entity_id && xn(t, r, e.entity_id) || !i && (t.activity ?? Y.activity) === "meaningful" && !wn(e, t, r) || (t.hide_unavailable ?? Y.hide_unavailable) && !a && Ir.has(e.state ?? ""));
-}
-function Sr(e) {
-	return !!(e.context_user_id || e.context_service || e.context_event_type);
-}
-function Cr(e) {
-	let t = /* @__PURE__ */ new Map();
-	for (let n of e) {
-		if (!n.entity_id || n.state === void 0 || n.message !== void 0) continue;
-		let e = t.get(n.entity_id);
-		e ? e.push(n) : t.set(n.entity_id, [n]);
-	}
-	let n = /* @__PURE__ */ new Set();
-	for (let e of t.values()) {
-		e.sort((e, t) => e.when - t.when);
-		let t, r = !1;
-		for (let i of e) Ir.has(i.state) ? r = !0 : (r && t === i.state && !Sr(i) && n.add(q(i)), t = i.state, r = !1);
-	}
-	return n;
-}
-function wr(e, t, n) {
-	let r = br(t), i = t.entity_id ? e.states[t.entity_id] : void 0, a = t.name ?? i?.attributes.friendly_name ?? t.entity_id ?? "Home Assistant", o, s = "neutral", c = fn(e, t);
-	if (t.state !== void 0 && t.message === void 0) ({verb: o, tone: s} = or(e, r, t.entity_id, t.state, t.attributes?.event_type));
-	else {
-		let n = t.message ?? "did something";
-		if (n.match(/^triggered(?: by (.+))?$/)) {
-			o = "was triggered", s = "active";
-			let r = pn(e, t);
-			if (r) {
-				let e = t.source ?? n.replace(/^triggered by /, "");
-				c = {
-					...c,
-					trigger: r,
-					triggerEntityId: on(e)
-				};
-			}
-		} else o = n, s = /(error|fail)/i.test(n) ? "alert" : "neutral";
-	}
-	let l = c?.actor;
-	l && !l.icon && (l.icon = Lt[l.kind]);
-	let u = r === "person", d = u ? i?.attributes.entity_picture : void 0, f = n.state_color ?? Y.state_color;
-	return {
-		key: q(t),
-		when: t.when * 1e3,
-		entityId: t.entity_id,
-		domain: r,
-		name: a,
-		verb: o,
-		tone: s,
-		icon: Ft(r, t.icon),
-		stateValue: t.state,
-		picture: d,
-		isPerson: u,
-		isRun: Sn(t),
-		cause: c,
-		count: 1,
-		accent: W(r, i?.attributes.device_class, t.state, s, f)
-	};
-}
-function Tr(e) {
-	let t = e.cause;
-	return `${t?.actor?.kind ?? ""}:${t?.actor?.name ?? ""}:${t?.trigger ?? ""}`;
-}
-function Er(e, t) {
-	if (!t || !e.entity_id || !t.vacuums.has(e.entity_id)) return !1;
-	let n = Xt[e.state ?? ""];
-	return n ? t.items.some((t) => t.entityId === e.entity_id && t.phase === n && Math.abs(t.when - e.when * 1e3) <= 6e5) : !1;
-}
-function Dr(e, t = !0, n = /* @__PURE__ */ new Set()) {
-	let r = /* @__PURE__ */ new Set();
-	for (let i of e) {
-		let a = i.cause?.actor;
-		if (!a?.entityId || a.kind !== "automation" && a.kind !== "script") continue;
-		for (let o of e) t && o.isRun && !(o.entityId && n.has(o.entityId)) && o.entityId === a.entityId && Math.abs(o.when - i.when) <= Nr && r.add(o);
-		let o = i.cause?.triggerEntityId;
-		if (!o) continue;
-		let s = e.find((e) => e !== i && !e.isRun && e.entityId === o && e.when <= i.when + 5e3 && i.when - e.when <= Nr);
-		s && (r.add(s), i.cause = {
-			...i.cause,
-			trigger: `${s.name} ${s.verb}`,
-			source: s
-		});
-	}
-	return e.filter((e) => !r.has(e));
-}
-function Or(e, t, n) {
-	return Qn(n) ? Ct(e, t, K(n, e)) : t;
-}
-function kr(e, t) {
-	if (e.domain === "light") return 4;
-	if (e.domain === "binary_sensor") {
-		let n = e.entityId && t.states[e.entityId]?.attributes.device_class;
-		if (n && Lr.has(n)) return 4;
-	}
-	return 2;
-}
-function Ar(e, t, n) {
-	if (!(n.group_device_actions ?? Y.group_device_actions)) return t;
-	let r = _r(n) * 6e4, i = K(n, e);
-	function a(t) {
-		if (t.rich || !t.entityId || i.has(t.entityId)) return;
-		let n = e.entities?.[t.entityId];
-		if (n) return n.device_id ? `device|${n.device_id}` : n.device_id === null ? `entity|${t.entityId}` : void 0;
-	}
-	let o = /* @__PURE__ */ new Map(), s = [];
-	for (let e of t) {
-		let t = a(e);
-		if (!t) continue;
-		let n = o.get(t);
-		if (n && n.oldest - e.when <= r) n.members.push(e), n.oldest = e.when;
-		else {
-			let n = {
-				members: [e],
-				oldest: e.when
-			};
-			o.set(t, n), s.push(n);
-		}
-	}
-	let c = /* @__PURE__ */ new Map();
-	for (let { members: t } of s) {
-		let n = Math.max(...t.map((t) => kr(t, e)));
-		if (t.length < n) continue;
-		let [r, ...i] = t;
-		c.set(r, {
-			...r,
-			key: `devgroup|${r.key}`,
-			group: [...i].reverse(),
-			groupCount: t.length
-		});
-		for (let e of i) c.set(e, null);
-	}
-	return c.size === 0 ? t : t.flatMap((e) => {
-		if (!c.has(e)) return [e];
-		let t = c.get(e);
-		return t ? [t] : [];
-	});
-}
-function jr(e, t, n, r, i, a, o) {
-	let s = r - hr(n) * 36e5, c = gr(n), l = n.collapse_repeats ?? Y.collapse_repeats, u = e.locale?.language, d = (a?.items ?? []).filter((e) => e.when >= s && e.when <= r + Fr), f = a ? {
-		items: d,
-		vacuums: a.vacuums
-	} : void 0, p = [...t], m = p.filter((e) => e.domain === "homeassistant" && e.message === "started").map((e) => e.when), h = K(n, e), ee = n.hide_unavailable ?? Y.hide_unavailable ? Cr(p) : /* @__PURE__ */ new Set(), g = /* @__PURE__ */ new Map();
-	for (let e of p) {
-		let t = on(Sn(e) ? e.source ?? e.message?.replace(/^triggered by /, "") : e.context_event_type === "automation_triggered" || e.context_event_type === "script_started" ? e.context_source ?? e.context_message?.replace(/^triggered by /, "") : void 0);
-		t && g.set(t, [...g.get(t) ?? [], e.when]);
-	}
-	let te = (e) => !!e.entity_id && (g.get(e.entity_id) ?? []).some((t) => e.when <= t + 5 && t - e.when <= 60), _ = /* @__PURE__ */ new Set(), ne = (e) => (n.activity ?? Y.activity) === "meaningful" ? e.domain === "homeassistant" ? e.message === "stopped" && m.some((t) => t >= e.when && t - e.when <= 900) : Cn(e) || te(e) || e.entity_id && h.has(e.entity_id) || On.has(e.domain ?? e.entity_id?.split(".")[0] ?? "") ? !1 : m.some((t) => e.when >= t - 30 && e.when <= t + 180) : !1, v = /* @__PURE__ */ new Set(), y = /* @__PURE__ */ new Map();
-	for (let e of p) {
-		if (br(e) !== "event" || !e.entity_id || e.state === void 0 || e.state === "unavailable" || e.state === "unknown") continue;
-		let t = `${e.entity_id}|${e.state}`, n = y.get(t);
-		n ? e.when < n.when ? (v.add(n), y.set(t, e)) : v.add(e) : y.set(t, e);
-	}
-	let b = p.filter((e) => !v.has(e)).filter((e) => {
-		let t = e.when * 1e3;
-		return t >= s && t <= r + Fr;
-	}).filter((t) => xr(t, n, i, e) ? !0 : Qn(n) && te(t) && xr(t, n, i, e, !0) ? (_.add(q(t)), !0) : !1).filter((e) => !ee.has(q(e))).filter((e) => !ne(e)).filter((e) => !Er(e, f)).sort((e, t) => t.when - e.when), x = n.automation_runs ?? Y.automation_runs, S = St(vt(Or(e, $n(e, Dr(vn(e, [...b.map((t) => {
-		let r = wr(e, t, n);
-		return _.has(r.key) && (r.soft = !0), r;
-	}), ...d], x, n.state_color ?? Y.state_color, n.show_actions === !1 ? void 0 : o, h).sort((e, t) => t.when - e.when), x !== "all", h).filter((e) => !e.soft), n), n), n.chatty ?? Y.chatty, h, u, yr(n), vr(n)), u), re = Nn((Qn(n) ? Gn(e, S) : S).sort((e, t) => t.when - e.when), n), C = [], w = 0;
-	for (let e of re) {
-		let t = C[C.length - 1];
-		if (l && t && !e.rich && !t.rich && e.entityId && t.entityId === e.entityId && t.verb === e.verb && Tr(t) === Tr(e) && w - e.when <= Pr) t.count += 1, w = e.when;
-		else if (C.push(e), w = e.when, C.length > c) break;
-	}
-	let ie = Ar(e, C, n).slice(0, c);
-	(n.order ?? Y.order) === "oldest_first" && ie.reverse();
-	let T = [];
-	for (let t of ie) {
-		let n = ot(t.when), i = T[T.length - 1];
-		i && i.key === n || (i = {
-			key: n,
-			label: ft(t.when, r, e),
-			items: []
-		}, T.push(i)), i.items.push(t);
-	}
-	return T;
-}
-function Mr(e, t) {
-	let n = e.text ?? `${e.name} ${e.verb}`;
-	e.count > 1 && (n += ` ${H("{count} times", t, { count: e.count })}`);
-	let r = e.cause;
-	return r?.actor && (n += ` ${H("by", t)} ${r.actor.name}`), r?.trigger && (n += `, ${H("triggered by", t)} ${r.trigger}`), e.details?.length && (n += ` (${e.details.join(", ")})`), e.effects?.length && (n += `. ${e.effects.map((e) => `${e.name} ${e.verb}`).join(". ")}`), n;
-}
-var Y, X, Nr, Pr, Fr, Ir, Lr, Rr = t((() => {
-	hn(), zt(), bn(), An(), Et(), Fn(), Zn(), U(), tr(), mr(), Y = {
-		hours_to_show: 24,
-		max_entries: 50,
-		order: "newest_first",
-		show_cause: !0,
-		show_avatars: !0,
-		show_day_headers: !0,
-		state_color: !0,
-		compact: !1,
-		time_display: "both",
-		tap_action: "more-info",
-		vacuum_details: !0,
-		hide_unavailable: !0,
-		activity: "meaningful",
-		automation_runs: "actions",
-		show_actions: !0,
-		chatty: "summarize",
-		chatty_min_events: 10,
-		chatty_gap_minutes: 60,
-		show_diagnostic: !1,
-		collapse_repeats: !0,
-		group_device_actions: !0,
-		group_window_minutes: 3
-	}, X = {
-		hours: [1, 720],
-		entries: [1, 500],
-		groupWindow: [1, 60],
-		chattyMinEvents: [2, 100],
-		chattyGap: [1, 180]
-	}, Nr = 6e4, Pr = 6e5, Fr = 3e5, Ir = /* @__PURE__ */ new Set(["unavailable", "unknown"]), Lr = /* @__PURE__ */ new Set([
-		"motion",
-		"occupancy",
-		"presence",
-		"moving"
-	]);
-}));
 // \0@oxc-project+runtime@0.160.0/helpers/esm/decorate.js
 function Z(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
@@ -3024,8 +2863,8 @@ function Z(e, t, n, r) {
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
-var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur, Wr, Gr, Kr, qr, Jr, Q, Yr = t((() => {
-	Ne(), Rr(), Vr = [
+var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr, Gr, Kr, qr, Jr, Yr, Q, Xr = t((() => {
+	Ne(), Er(), Hr = [
 		"alarm_control_panel",
 		"automation",
 		"binary_sensor",
@@ -3050,7 +2889,7 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 	].map((e) => ({
 		value: e,
 		label: e
-	})), Hr = {
+	})), Ur = {
 		title: "Title",
 		show_day_headers: "Show day headings (Today, Yesterday)",
 		hours_to_show: "Time window",
@@ -3084,7 +2923,7 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 		collapse_repeats: "Merge rapid repeats of the same event",
 		group_device_actions: "Group a device's different actions together",
 		group_window_minutes: "Grouping window"
-	}, Ur = {
+	}, Wr = {
 		colors: "Pick a domain (light, input_boolean, …) or a single entity and the color of its icons. An entity beats its domain.",
 		title: "Leave empty to show no title.",
 		also_show_entities: "Shown even when the default view would hide them (helpers, buttons, diagnostic entities, restart noise, very frequent entities). Pick an automation or script to always list its runs. Also the way to keep one entity of a hidden device visible.",
@@ -3103,7 +2942,7 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 		max_height: "Pixels. Only needed in Masonry and Panel views. In Sections views, resize the card with its handles.",
 		group_device_actions: "A chatty device (a laptop, a presence sensor with many sub-sensors) gets one expandable entry instead of one row per sensor.",
 		group_window_minutes: "How close together, in minutes, actions of one device have to be."
-	}, Wr = [
+	}, Gr = [
 		{
 			name: "title",
 			selector: { text: {} }
@@ -3147,7 +2986,7 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 				}]
 			} }
 		}
-	], Gr = [
+	], Kr = [
 		{
 			name: "target",
 			selector: { target: {} }
@@ -3174,7 +3013,7 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 				multiple: !0,
 				custom_value: !0,
 				mode: "dropdown",
-				options: Vr
+				options: Hr
 			} }
 		},
 		{
@@ -3183,7 +3022,7 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 				multiple: !0,
 				custom_value: !0,
 				mode: "dropdown",
-				options: Vr
+				options: Hr
 			} }
 		},
 		{
@@ -3192,10 +3031,10 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 				multiple: !0,
 				custom_value: !0,
 				mode: "dropdown",
-				options: Vr
+				options: Hr
 			} }
 		}
-	], Kr = [
+	], qr = [
 		{
 			name: "colors",
 			selector: { object: {
@@ -3274,7 +3113,7 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 				unit_of_measurement: "px"
 			} }
 		}
-	], qr = [
+	], Jr = [
 		{
 			name: "activity",
 			selector: { select: {
@@ -3384,28 +3223,28 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 				unit_of_measurement: "min"
 			} }
 		}
-	], Jr = [
+	], Yr = [
 		{
 			id: "source",
 			header: "What to include",
 			icon: "mdi:filter-variant",
-			schema: Gr
+			schema: Kr
 		},
 		{
 			id: "display",
 			header: "Appearance",
 			icon: "mdi:palette-outline",
-			schema: Kr
+			schema: qr
 		},
 		{
 			id: "rules",
 			header: "Rules",
 			icon: "mdi:tune-variant",
-			schema: qr
+			schema: Jr
 		}
-	], Q = (Br = class extends z {
+	], Q = (Vr = class extends z {
 		constructor(...e) {
-			super(...e), this._computeLabel = (e) => Hr[e.name] ?? e.name, this._computeHelper = (e) => Ur[e.name];
+			super(...e), this._computeLabel = (e) => Ur[e.name] ?? e.name, this._computeHelper = (e) => Wr[e.name];
 		}
 		setConfig(e) {
 			this._config = e;
@@ -3488,8 +3327,8 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
 		}
 		render() {
 			return !this.hass || !this._config ? F : N`
-      ${this._form(Wr)}
-      ${Jr.map((e) => N`
+      ${this._form(Gr)}
+      ${Yr.map((e) => N`
           <ha-expansion-panel outlined .header=${e.header} .expanded=${e.id === "source"}>
             <ha-icon slot="leading-icon" .icon=${e.icon}></ha-icon>
             <div class="panel-content">
@@ -3500,7 +3339,7 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
         `)}
     `;
 		}
-	}, Br.styles = l`
+	}, Vr.styles = l`
     :host {
       display: flex;
       flex-direction: column;
@@ -3539,21 +3378,21 @@ var zr = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Br, Vr, Hr, Ur,
       padding: 2px 0;
       font-size: 0.9em;
     }
-  `, Br), Z([Ie({ attribute: !1 })], Q.prototype, "hass", void 0), Z([B()], Q.prototype, "_config", void 0), Q = Z([Pe("what-happened-card-editor")], Q);
+  `, Vr), Z([Ie({ attribute: !1 })], Q.prototype, "hass", void 0), Z([B()], Q.prototype, "_config", void 0), Q = Z([Pe("what-happened-card-editor")], Q);
 }));
-Ne(), Ke(), mt(), U(), $t(), Rr();
-var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
+Ne(), Ke(), Un(), $t(), Yt(), Er();
+var Zr, Qr = 6e4, $ = (Zr = class extends z {
 	constructor(...e) {
-		super(...e), this._groups = [], this._loading = !0, this._now = Date.now(), this._expandedGroups = /* @__PURE__ */ new Set(), this._entries = /* @__PURE__ */ new Map(), this._subToken = 0, this._vacuums = /* @__PURE__ */ new Map(), this._vacUnsubs = [], this._vacToken = 0, this._traceBudget = 0, this._registryRefs = [], this._resolveRun = (e) => {
+		super(...e), this._groups = [], this._loading = !0, this._now = Date.now(), this._expandedGroups = /* @__PURE__ */ new Set(), this._entries = /* @__PURE__ */ new Map(), this._soft = /* @__PURE__ */ new Map(), this._subToken = 0, this._vacuums = /* @__PURE__ */ new Map(), this._vacUnsubs = [], this._vacToken = 0, this._traceBudget = 0, this._registryRefs = [], this._resolveRun = (e) => {
 			let t = this._hass;
 			if (!t || !e.entityId) return;
-			let n = this._traces ??= new Pt(t), r = n.lookup(e.entityId, e.when, 15e3);
-			if (r) return At(r);
+			let n = this._traces ??= new Rr(t), r = n.lookup(e.entityId, e.when, 15e3);
+			if (r) return Pr(r);
 			this._traceBudget-- > 0 && n.ensure(e.entityId, e.when, 15e3)?.then(() => this._scheduleRecompute());
 		};
 	}
 	static async getConfigElement() {
-		return await Promise.resolve().then(() => (Yr(), zr)), document.createElement("what-happened-card-editor");
+		return await Promise.resolve().then(() => (Xr(), Br)), document.createElement("what-happened-card-editor");
 	}
 	static getStubConfig() {
 		return {
@@ -3619,7 +3458,7 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
 	_ensureVacuums() {
 		let e = this._hass, t = this._config;
 		if (!e || !t || !this.isConnected) return;
-		let n = t.vacuum_details === !1 ? [] : Bt(e).filter((e) => this._vacuumVisible(e, t)), r = JSON.stringify([...n].sort());
+		let n = t.vacuum_details === !1 ? [] : It(e).filter((e) => this._vacuumVisible(e, t)), r = JSON.stringify([...n].sort());
 		if (r === this._vacKey) return;
 		this._vacKey = r, this._unsubscribeVacuums(), this._vacuums.clear();
 		let i = this._vacToken;
@@ -3657,32 +3496,27 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
 		let e = this._hass, t = this._config;
 		if (!e || !t || !this.isConnected) return;
 		let n;
-		tn(t.target) && (n = nn(e, t.target));
-		let r = hr(t), i = JSON.stringify([r, n ? [...n].sort() : null]);
+		$e(t.target) && (n = et(e, t.target));
+		let r = rr(t), i = JSON.stringify([r, n ? [...n].sort() : null]);
 		if (i === this._subKey) {
 			this._allowed = n;
 			return;
 		}
-		if (this._subKey = i, this._allowed = n, this._unsubscribe(), this._entries.clear(), this._error = void 0, n && n.size === 0) {
+		if (this._subKey = i, this._allowed = n, this._unsubscribe(), this._entries.clear(), this._soft.clear(), this._error = void 0, n && n.size === 0) {
 			this._loading = !1;
 			return;
 		}
 		this._loading = !0;
 		let a = this._subToken;
-		ht(e, (e) => {
+		Ar(e, (e) => {
 			if (a !== this._subToken) return;
 			let t = this._config;
-			for (let n of e) (!t || xr(n, t, this._allowed, this._hass, !1, !0)) && this._entries.set(q(n), n);
-			this._entries.size > Zr && this._trimBuffer(), this._loading = !1, this._scheduleRecompute();
+			t && Or(e, t, this._allowed, this._hass, this._entries, this._soft), kr(this._entries, Dr), this._loading = !1, this._scheduleRecompute();
 		}, /* @__PURE__ */ new Date(Date.now() - r * 36e5), n ? [...n] : void 0).then((e) => {
 			a === this._subToken ? this._unsub = e : e();
 		}).catch((e) => {
 			a === this._subToken && (this._loading = !1, this._error = e instanceof Error ? e.message : "Could not load the logbook");
 		});
-	}
-	_trimBuffer() {
-		let e = [...this._entries.entries()].sort((e, t) => t[1].when - e[1].when);
-		this._entries = new Map(e.slice(0, Zr));
 	}
 	_scheduleRecompute() {
 		window.clearTimeout(this._recomputeTimer), this._recomputeTimer = window.setTimeout(() => this._recompute(), 50);
@@ -3690,12 +3524,12 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
 	_recompute() {
 		if (!this._hass || !this._config) return;
 		this._now = Date.now(), this._traceBudget = 40;
-		let e = jr(this._hass, this._entries.values(), this._config, this._now, this._allowed, this._extraItems(), this._resolveRun);
+		let e = yr(this._hass, [...this._entries.values(), ...this._soft.values()], this._config, this._now, this._allowed, this._extraItems(), this._resolveRun);
 		this._groups = e;
 	}
 	_extraItems() {
 		let e = this._hass, t = this._config, n = /* @__PURE__ */ new Set(), r = [];
-		if (e && t) for (let i of this._vacuums.values()) (i.log.length || i.runs.length) && (n.add(i.entityId), r.push(...Jt(e, i, t)));
+		if (e && t) for (let i of this._vacuums.values()) (i.log.length || i.runs.length) && (n.add(i.entityId), r.push(...Wt(e, i, t)));
 		return {
 			items: r,
 			vacuums: n
@@ -3733,7 +3567,7 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
       >
         ${e.title ? N`<h1 class="card-header">${e.title}</h1>` : F}
         <div class="scroll">
-          ${this._error ? N`<ha-alert alert-type="error">${this._error}</ha-alert>` : this._loading && t === 0 ? N`<div class="state">${H("Loading…", this._hass?.locale?.language)}</div>` : t === 0 ? this._renderEmpty(e) : N`<ol>
+          ${this._error ? N`<ha-alert alert-type="error">${this._error}</ha-alert>` : this._loading && t === 0 ? N`<div class="state">Loading…</div>` : t === 0 ? this._renderEmpty(e) : N`<ol>
                       ${this._groups.map((t) => this._renderGroup(t, e, r))}
                     </ol>`}
         </div>
@@ -3741,7 +3575,7 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
     `;
 	}
 	_renderEmpty(e) {
-		let t = hr(e), n = this._hass?.locale?.language, r = t === 1 ? H("No activity in the last hour", n) : t % 24 == 0 && t > 24 ? H("No activity in the last {n} days", n, { n: t / 24 }) : H("No activity in the last {n} hours", n, { n: t });
+		let t = rr(e), n = t % 24 == 0 && t > 24 ? `${t / 24} days` : t === 1 ? "hour" : `${t} hours`, r = t === 1 ? "No activity in the last hour" : `No activity in the last ${n}`;
 		return N`<div class="state">
       <ha-icon icon="mdi:timeline-clock-outline"></ha-icon>${r}
     </div>`;
@@ -3791,7 +3625,7 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
           style=${Qe({ "--accent": e.accent })}
           role=${a ? "button" : "text"}
           tabindex=${a ? "0" : "-1"}
-          aria-label=${Mr(e, this._hass?.locale?.language)}
+          aria-label=${br(e)}
           @click=${() => this._onRowClick(e)}
           @keydown=${(t) => this._onRowKey(t, e)}
         >
@@ -3817,11 +3651,11 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
 	_renderCause(e, t) {
 		let n = e.cause;
 		if (!n || !n.actor && !n.trigger) return F;
-		let r = n.by ?? n.actor, i = n.by ? n.actor : void 0, a = this._hass?.locale?.language, o = !!r?.entityId && (this._config?.tap_action ?? Y.tap_action) !== "none";
+		let r = n.by ?? n.actor, i = n.by ? n.actor : void 0, a = !!r?.entityId && (this._config?.tap_action ?? Y.tap_action) !== "none";
 		return N`
       <div class="secondary">
-        ${r ? N`${H("by", a)}${t && r.kind === "user" ? this._renderAvatar(r) : F}
-              ${o ? this._actorLink(r) : N`<span title=${r.detail ?? r.name}>${r.name}</span>`}` : F}${i ? N`, ${H("via", a)} ${this._actorLink(i)}` : F}${r && n.trigger ? ", " : F}${n.trigger ? N`${H(r ? "triggered by" : "by", a)} ${n.trigger}` : F}
+        ${r ? N`by${t && r.kind === "user" ? this._renderAvatar(r) : F}
+              ${a ? this._actorLink(r) : N`<span title=${r.detail ?? r.name}>${r.name}</span>`}` : F}${i ? N`, via ${this._actorLink(i)}` : F}${r && n.trigger ? ", " : F}${n.trigger ? N`${r ? "triggered by" : "by"} ${n.trigger}` : F}
       </div>
     `;
 	}
@@ -3844,12 +3678,12 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
 		if (!e.via?.length) return F;
 		let t = (this._config?.tap_action ?? Y.tap_action) !== "none";
 		return N`<div class="secondary">
-      ${H("via", this._hass?.locale?.language)}
+      via
       ${e.via.map((e, n) => N`${n ? ", " : F}${e.entityId && t ? this._actorLink(e) : e.name}`)}
     </div>`;
 	}
 	_renderGroupCaption(e, t) {
-		let n = t.group_window_minutes ?? Y.group_window_minutes, r = H("{count} changes in the last {minutes} min", this._hass?.locale?.language, {
+		let n = t.group_window_minutes ?? Y.group_window_minutes, r = K("{count} changes in the last {minutes} min", this._hass?.locale?.language, {
 			count: e.groupCount,
 			minutes: n
 		}), i = this._expandedGroups.has(e.key);
@@ -3896,7 +3730,7 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
                   ></ha-state-icon>` : N`<ha-icon .icon=${e.icon}></ha-icon>`}</span
           >
           <span class="gm-text"><span class="gm-name">${e.name}</span> ${e.verb}</span>
-          <span class="gm-time">${ct(e.when, this._hass)}</span>
+          <span class="gm-time">${Ln(e.when, this._hass)}</span>
         </li>`;
 		})}
     </ul>`;
@@ -3937,15 +3771,15 @@ var Xr, Zr = 3e3, Qr = 6e4, $ = (Xr = class extends z {
     </ul>`;
 	}
 	_renderTime(e, t) {
-		let n = t.time_display ?? Y.time_display, r = ct(e.when, this._hass), i = dt(e.when, this._now, this._hass);
+		let n = t.time_display ?? Y.time_display, r = Ln(e.when, this._hass), i = Bn(e.when, this._now, this._hass);
 		return N`
-      <div class="time" title=${lt(e.when, this._hass)}>
+      <div class="time" title=${Rn(e.when, this._hass)}>
         ${n === "relative" ? F : N`<span class="abs">${r}</span>`}
         ${n === "absolute" ? F : N`<span class="rel">${i}</span>`}
       </div>
     `;
 	}
-}, Xr.styles = en, Xr);
+}, Zr.styles = zr, Zr);
 Z([B()], $.prototype, "_config", void 0), Z([B()], $.prototype, "_groups", void 0), Z([B()], $.prototype, "_loading", void 0), Z([B()], $.prototype, "_error", void 0), Z([B()], $.prototype, "_now", void 0), Z([B()], $.prototype, "_expandedGroups", void 0), $ = Z([Pe("what-happened-card")], $), window.customCards = window.customCards || [], window.customCards.push({
 	type: "what-happened-card",
 	name: "What Happened",
