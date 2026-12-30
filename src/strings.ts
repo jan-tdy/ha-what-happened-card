@@ -421,6 +421,73 @@ export const es: Strings = {
   selects: "selectores",
   "{domain} entities": "entidades de {domain}",
 };
+
+/** Spanish verb forms used by `es`, singular to plural. */
+const ES_PLURAL_VERBS: Record<string, string> = {
+  abrió: "abrieron",
+  cerró: "cerraron",
+  desbloqueó: "desbloquearon",
+  bloqueó: "bloquearon",
+  detectó: "detectaron",
+  dejó: "dejaron",
+  empezó: "empezaron",
+  informó: "informaron",
+  informa: "informan",
+  es: "son",
+  conectó: "conectaron",
+  desconectó: "desconectaron",
+  enchufó: "enchufaron",
+  desenchufó: "desenchufaron",
+  quedó: "quedaron",
+  tiene: "tienen",
+  enfrió: "enfriaron",
+  calentó: "calentaron",
+  está: "están",
+  atascó: "atascaron",
+  desarmó: "desarmaron",
+  armó: "armaron",
+  activó: "activaron",
+  pausó: "pausaron",
+  pasó: "pasaron",
+  volvió: "volvieron",
+  terminó: "terminaron",
+  salió: "salieron",
+  puso: "pusieron",
+  sonó: "sonaron",
+  pulsó: "pulsaron",
+  mantuvo: "mantuvieron",
+  llegó: "llegaron",
+  encendió: "encendieron",
+  apagó: "apagaron",
+  cambió: "cambiaron",
+  ejecutó: "ejecutaron",
+  dijo: "dijeron",
+  envió: "enviaron",
+};
+/** Phrases whose adjective changes too. */
+const ES_PLURAL_PHRASES: Record<string, string> = {
+  "es seguro": "son seguros",
+  "no es seguro": "no son seguros",
+  "ya no está frío": "ya no están fríos",
+  "ya no está caliente": "ya no están calientes",
+  "está inactivo": "están inactivos",
+  "está pendiente": "están pendientes",
+  "se mantuvo pulsado": "se mantuvieron pulsados",
+};
+
+/** Plural of an already translated verb phrase: "was opened" → "were opened". */
+export function pluralVerb(verb: string, lang: string | undefined): string {
+  if (baseLang(lang) === "es") {
+    if (ES_PLURAL_PHRASES[verb]) return ES_PLURAL_PHRASES[verb];
+    // Only the leading verb changes; what follows can be a state value.
+    const [, lead, word, rest] = verb.match(/^((?:ya |no |se )*)(\S+)(.*)$/s) ?? [];
+    return word && ES_PLURAL_VERBS[word] ? `${lead}${ES_PLURAL_VERBS[word]}${rest}` : verb;
+  }
+  if (verb.startsWith("was ")) return `were ${verb.slice(4)}`;
+  if (verb.startsWith("is ")) return `are ${verb.slice(3)}`;
+  return verb;
+}
+
 const dictionaries: Record<string, Strings> = { en, de, es };
 
 /** Register (or extend) a language's dictionary. Missing keys fall back to English. */

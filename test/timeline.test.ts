@@ -685,3 +685,39 @@ describe("returning from unavailable", () => {
     expect(verbs({ hide_unavailable: false, collapse_repeats: false })).toHaveLength(8);
   });
 });
+
+describe("Spanish sentences", () => {
+  const spanish = { locale: { language: "es-419" } } as never;
+
+  it("translates automation runs", () => {
+    const hass = makeHass([state("automation.a", "on", { friendly_name: "Auto A" })], spanish);
+    const run = entry({
+      entity_id: "automation.a",
+      domain: "automation",
+      name: "Auto A",
+      message: "triggered",
+    });
+    const items = buildTimeline(
+      hass,
+      [run],
+      { type: "custom:what-happened-card", automation_runs: "all" },
+      NOW,
+    ).flatMap((g) => g.items);
+    expect(items.map((i) => i.verb)).toEqual(["se activó"]);
+  });
+
+  it("uses the plural for several entities", () => {
+    const ids = ["light.a", "light.b", "light.c"];
+    const hass = makeHass(
+      ids.map((id) => state(id, "on", { friendly_name: id })),
+      spanish,
+    );
+    const items = buildTimeline(
+      hass,
+      ids.map((id, i) => entry({ ago: 60 + i, entity_id: id, name: id, state: "on" })),
+      { type: "custom:what-happened-card" },
+      NOW,
+    ).flatMap((g) => g.items);
+    expect(items.map((i) => `${i.name} ${i.verb}`)).toEqual(["3 luces se encendieron"]);
+  });
+});

@@ -1,4 +1,4 @@
-import { t, type StringKey } from "./strings";
+import { pluralVerb, t, type StringKey } from "./strings";
 import type { HomeAssistant, TimelineItem } from "./types";
 
 /**
@@ -134,12 +134,6 @@ function plural(domain: string, lang?: string): string {
     : t("{domain} entities", lang, { domain: domain.replace(/_/g, " ") });
 }
 
-function pluralVerb(verb: string): string {
-  if (verb.startsWith("was ")) return `were ${verb.slice(4)}`;
-  if (verb.startsWith("is ")) return `are ${verb.slice(3)}`;
-  return verb;
-}
-
 function sameCause(a: TimelineItem, b: TimelineItem): boolean {
   return (
     (a.cause?.actor?.name ?? "") === (b.cause?.actor?.name ?? "") &&
@@ -182,7 +176,7 @@ export function groupBursts(items: TimelineItem[], lang?: string): TimelineItem[
       key: `burst|${newest.key}`,
       entityId: undefined,
       name: `${distinct.size} ${plural(newest.domain, lang)}`,
-      verb: pluralVerb(newest.verb),
+      verb: pluralVerb(newest.verb, lang),
       details: [
         names.length > 6
           ? t("{shown} and {more} more", lang, { shown, more: names.length - 6 })

@@ -211,7 +211,7 @@ function toItem(
     const message = entry.message ?? "did something";
     const triggered = message.match(/^triggered(?: by (.+))?$/);
     if (triggered) {
-      verb = "was triggered";
+      verb = t("was triggered", hass.locale?.language);
       tone = "active";
       const trigger = runTrigger(hass, entry);
       if (trigger) {
