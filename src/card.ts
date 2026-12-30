@@ -370,7 +370,7 @@ export class WhatHappenedCard extends LitElement {
             this._error
               ? html`<ha-alert alert-type="error">${this._error}</ha-alert>`
               : this._loading && total === 0
-                ? html`<div class="state">Loading…</div>`
+                ? html`<div class="state">${t("Loading…", this._hass?.locale?.language)}</div>`
                 : total === 0
                   ? this._renderEmpty(config)
                   : html`<ol>
@@ -384,13 +384,13 @@ export class WhatHappenedCard extends LitElement {
 
   private _renderEmpty(config: WhatHappenedConfig): TemplateResult {
     const hours = effectiveHours(config);
-    const span =
-      hours % 24 === 0 && hours > 24
-        ? `${hours / 24} days`
-        : hours === 1
-          ? "hour"
-          : `${hours} hours`;
-    const text = hours === 1 ? "No activity in the last hour" : `No activity in the last ${span}`;
+    const lang = this._hass?.locale?.language;
+    const text =
+      hours === 1
+        ? t("No activity in the last hour", lang)
+        : hours % 24 === 0 && hours > 24
+          ? t("No activity in the last {n} days", lang, { n: hours / 24 })
+          : t("No activity in the last {n} hours", lang, { n: hours });
     return html`<div class="state">
       <ha-icon icon="mdi:timeline-clock-outline"></ha-icon>${text}
     </div>`;
@@ -457,7 +457,7 @@ export class WhatHappenedCard extends LitElement {
           style=${styleMap({ "--accent": item.accent })}
           role=${clickable ? "button" : "text"}
           tabindex=${clickable ? "0" : "-1"}
-          aria-label=${plainSentence(item)}
+          aria-label=${plainSentence(item, this._hass?.locale?.language)}
           @click=${() => this._onRowClick(item)}
           @keydown=${(ev: KeyboardEvent) => this._onRowKey(ev, item)}
         >
@@ -496,21 +496,22 @@ export class WhatHappenedCard extends LitElement {
     // A script started by a person: "by Ján, via FIND Phone".
     const actor = cause.by ?? cause.actor;
     const via = cause.by ? cause.actor : undefined;
+    const lang = this._hass?.locale?.language;
     const interactive =
       !!actor?.entityId && (this._config?.tap_action ?? DEFAULTS.tap_action) !== "none";
     return html`
       <div class="secondary">
         ${
           actor
-            ? html`by${avatars && actor.kind === "user" ? this._renderAvatar(actor) : nothing}
+            ? html`${t("by", lang)}${avatars && actor.kind === "user" ? this._renderAvatar(actor) : nothing}
               ${
                 interactive
                   ? this._actorLink(actor)
                   : html`<span title=${actor.detail ?? actor.name}>${actor.name}</span>`
               }`
             : nothing
-        }${via ? html`, via ${this._actorLink(via)}` : nothing}${actor && cause.trigger ? ", " : nothing}${
-          cause.trigger ? html`${actor ? "triggered by" : "by"} ${cause.trigger}` : nothing
+        }${via ? html`, ${t("via", lang)} ${this._actorLink(via)}` : nothing}${actor && cause.trigger ? ", " : nothing}${
+          cause.trigger ? html`${t(actor ? "triggered by" : "by", lang)} ${cause.trigger}` : nothing
         }
       </div>
     `;
@@ -543,7 +544,7 @@ export class WhatHappenedCard extends LitElement {
     if (!item.via?.length) return nothing;
     const interactive = (this._config?.tap_action ?? DEFAULTS.tap_action) !== "none";
     return html`<div class="secondary">
-      via
+      ${t("via", this._hass?.locale?.language)}
       ${item.via.map(
         (actor, i) =>
           html`${i ? ", " : nothing}${

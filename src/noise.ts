@@ -1,4 +1,4 @@
-import { t } from "./strings";
+import { pluralVerb, t, type StringKey } from "./strings";
 import type { HomeAssistant, TimelineItem } from "./types";
 
 /**
@@ -109,7 +109,7 @@ export function summarizeChatty(
   return out;
 }
 
-const PLURALS: Record<string, string> = {
+const PLURALS: Record<string, StringKey> = {
   update: "updates",
   light: "lights",
   switch: "switches",
@@ -128,14 +128,10 @@ const PLURALS: Record<string, string> = {
   select: "selects",
 };
 
-function plural(domain: string): string {
-  return PLURALS[domain] ?? `${domain.replace(/_/g, " ")} entities`;
-}
-
-function pluralVerb(verb: string): string {
-  if (verb.startsWith("was ")) return `were ${verb.slice(4)}`;
-  if (verb.startsWith("is ")) return `are ${verb.slice(3)}`;
-  return verb;
+function plural(domain: string, lang?: string): string {
+  return PLURALS[domain]
+    ? t(PLURALS[domain], lang)
+    : t("{domain} entities", lang, { domain: domain.replace(/_/g, " ") });
 }
 
 function sameCause(a: TimelineItem, b: TimelineItem): boolean {
@@ -179,8 +175,8 @@ export function groupBursts(items: TimelineItem[], lang?: string): TimelineItem[
       ...newest,
       key: `burst|${newest.key}`,
       entityId: undefined,
-      name: `${distinct.size} ${plural(newest.domain)}`,
-      verb: pluralVerb(newest.verb),
+      name: `${distinct.size} ${plural(newest.domain, lang)}`,
+      verb: pluralVerb(newest.verb, lang),
       details: [
         names.length > 6
           ? t("{shown} and {more} more", lang, { shown, more: names.length - 6 })

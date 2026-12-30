@@ -1,6 +1,6 @@
 {
   "name": "ha-what-happened-card",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Timeline card for Home Assistant that tells what happened, when, why and who caused it.",
   "license": "MIT",
   "type": "module",

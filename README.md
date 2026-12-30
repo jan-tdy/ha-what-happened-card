@@ -139,7 +139,7 @@ If you use [TapoVac-ADV](https://github.com/jan-tdy/TapoVac-ADV) (`tapo_rv30`), 
 
 ## Localization
 
-Dates and relative times (`5 minutes ago`, `Today`) follow `hass.locale.language` via `Intl.DateTimeFormat`/`Intl.RelativeTimeFormat`, so they read natively in any Home Assistant language with no extra work. The card's own sentences ("was opened", "returned to its dock", "changed 14 times") are its own wording, not covered by Home Assistant's translations, and live in `src/strings.ts` as a small `en` dictionary behind a `t()` lookup that falls back to English key by key. Only `en` is registered today — contributions of further language dictionaries (`registerStrings()`) are very welcome.
+Dates and relative times (`5 minutes ago`, `Today`) follow `hass.locale.language` via `Intl.DateTimeFormat`/`Intl.RelativeTimeFormat`, so they read natively in any Home Assistant language with no extra work. The card's own sentences ("was opened", "returned to its dock", "changed 14 times") are its own wording, not covered by Home Assistant's translations, and live in `src/strings.ts` as a small `en` dictionary behind a `t()` lookup that falls back to English key by key. `en`, `de` and `es` are registered today — contributions of further language dictionaries (`registerStrings()`) are very welcome.
 
 ## Development
 

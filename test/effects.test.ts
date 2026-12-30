@@ -522,6 +522,21 @@ describe("a script that a person ran", () => {
 });
 
 describe("a script with nothing to group", () => {
+  it("is still recognized when the sentences are translated", () => {
+    const hass = makeHass([state("script.radio", "off", { friendly_name: "Radio" })], {
+      locale: { language: "es-419" },
+    } as never);
+    const run = (ago: number, value: string) =>
+      entry({ ago, entity_id: "script.radio", name: "Radio", state: value });
+    const items = buildTimeline(
+      hass,
+      [run(100, "on"), run(98, "off")],
+      cfg({ also_show_domains: ["script"] }),
+      NOW,
+    ).flatMap((g) => g.items);
+    expect(items.map((i) => i.verb)).toEqual(["se ejecutó"]);
+  });
+
   it("is one 'ran' entry, not turned on and off", () => {
     const hass = makeHass([state("script.radio", "off", { friendly_name: "Radio" })]);
     const mk = (verb: string, when: number) =>

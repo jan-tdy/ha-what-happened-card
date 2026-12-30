@@ -1,4 +1,5 @@
 import { ACTOR_ICONS, stateColor } from "./appearance";
+import { t } from "./strings";
 import type { Actor, EffectLine, HomeAssistant, TimelineItem } from "./types";
 
 /**
@@ -56,17 +57,21 @@ function viaOf(effects: TimelineItem[]): Actor[] {
 }
 
 /** A script switching on and off is a script that ran. */
-function isScriptState(item: TimelineItem): boolean {
-  return item.domain === "script" && !item.isRun && /^was turned (on|off)$/.test(item.verb);
+function isScriptState(item: TimelineItem, lang?: string): boolean {
+  return (
+    item.domain === "script" &&
+    !item.isRun &&
+    (item.verb === t("was turned on", lang) || item.verb === t("was turned off", lang))
+  );
 }
 
 /** One "ran" line per script, however many times its state flipped. */
-function scriptRuns(states: TimelineItem[]): TimelineItem[] {
+function scriptRuns(states: TimelineItem[], lang?: string): TimelineItem[] {
   const seen = new Map<string, TimelineItem>();
   for (const item of states) {
     const key = item.entityId ?? item.name;
     if (!seen.has(key))
-      seen.set(key, { ...item, verb: "ran", stateValue: undefined, tone: "active" });
+      seen.set(key, { ...item, verb: t("ran", lang), stateValue: undefined, tone: "active" });
   }
   return [...seen.values()];
 }
@@ -148,6 +153,7 @@ function splitByTrigger(clusters: TimelineItem[][]): TimelineItem[][] {
 }
 
 export function groupEffects(hass: HomeAssistant, items: TimelineItem[]): TimelineItem[] {
+  const lang = hass.locale?.language;
   // Everything one automation or script did. Effects of one action happen within seconds of
   // each other; what each effect knows about its trigger varies (one logbook line names the
   // pressed button, the next does not), so the automation is what ties them together.
@@ -187,7 +193,7 @@ export function groupEffects(hass: HomeAssistant, items: TimelineItem[]): Timeli
       // caused ...", the same way as several effects.
       // "TTS Announce Script was turned on" and "turned off" are one thing: it ran. They do not
       // count as separate effects, and appear as a single "ran" line.
-      const states = cluster.filter(isScriptState);
+      const states = cluster.filter((i) => isScriptState(i, lang));
       const real = cluster.filter((c) => !states.includes(c));
       if (real.length === 0) continue;
       // A script or automation that a person started is told as one entry even for one effect.
@@ -210,7 +216,7 @@ export function groupEffects(hass: HomeAssistant, items: TimelineItem[]): Timeli
       const first = cluster[0];
       const via = viaOf(cluster);
       const effects = mergeRepeats(
-        [...cluster, ...scriptRuns(states)].sort((a, b) => a.when - b.when).map(line),
+        [...cluster, ...scriptRuns(states, lang)].sort((a, b) => a.when - b.when).map(line),
       );
 
       let head: TimelineItem;
@@ -233,7 +239,7 @@ export function groupEffects(hass: HomeAssistant, items: TimelineItem[]): Timeli
           entityId: actor.entityId,
           domain: kind,
           name: actor.name,
-          verb: "ran",
+          verb: t("ran", lang),
           tone: "active",
           icon: ACTOR_ICONS[kind],
           isPerson: false,
@@ -250,7 +256,7 @@ export function groupEffects(hass: HomeAssistant, items: TimelineItem[]): Timeli
       if (!source) {
         for (const item of items) {
           if (
-            isScriptState(item) &&
+            isScriptState(item, lang) &&
             item.entityId === head.entityId &&
             item.when >= first.when - SCRIPT_STATE_WINDOW_MS &&
             item.when <= cluster[cluster.length - 1].when + SCRIPT_STATE_WINDOW_MS
@@ -262,25 +268,24 @@ export function groupEffects(hass: HomeAssistant, items: TimelineItem[]): Timeli
       added.push(head);
     }
   }
-  void hass;
   const grouped = removed.size ? [...items.filter((i) => !removed.has(i)), ...added] : items;
-  return tellScriptsAsRuns(grouped);
+  return tellScriptsAsRuns(grouped, lang);
 }
 
 /**
  * A script that has nothing visible to group still ran; it did not "turn on" and "turn off".
  * The "on" row becomes "ran", the "off" row that closes it is dropped.
  */
-function tellScriptsAsRuns(items: TimelineItem[]): TimelineItem[] {
-  const states = items.filter(isScriptState);
+function tellScriptsAsRuns(items: TimelineItem[], lang?: string): TimelineItem[] {
+  const states = items.filter((i) => isScriptState(i, lang));
   if (!states.length) return items;
-  const ons = states.filter((s) => s.verb === "was turned on");
+  const ons = states.filter((s) => s.verb === t("was turned on", lang));
   const drop = new Set<TimelineItem>();
   const out = items.map((item) => {
     if (!states.includes(item)) return item;
     const key = item.entityId ?? item.name;
-    if (item.verb === "was turned on") {
-      return { ...item, verb: "ran", stateValue: undefined, tone: "active" as const };
+    if (item.verb === t("was turned on", lang)) {
+      return { ...item, verb: t("ran", lang), stateValue: undefined, tone: "active" as const };
     }
     const opened = ons.some((o) => (o.entityId ?? o.name) === key && o.when <= item.when);
     if (opened) drop.add(item);
