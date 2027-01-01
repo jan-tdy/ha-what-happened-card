@@ -1,20 +1,22 @@
 // \0rolldown/runtime.js
-var e = Object.defineProperty, t = (e, t, n) => () => {
+var dr = Object.defineProperty, e = (e, t, n) => () => {
 	if (n) throw n[0];
 	try {
 		return e && (t = e(e = 0)), t;
 	} catch (e) {
 		throw n = [e], e;
 	}
-}, n = (t, n) => {
-	let r = Object.setPrototypeOf({}, null);
-	for (var i in t) e(r, i, {
-		get: t[i],
+}, t = (e, t) => {
+	let n = Object.setPrototypeOf({}, null);
+	for (var r in e) dr(n, r, {
+		get: e[r],
 		enumerable: !0
 	});
-	return n & 1 || e(r, Symbol.toStringTag, { value: "Module" }), n & 2 ? r : Object.preventExtensions(r);
-}, r, i, a, o, s, c, l, u, d, f = t((() => {
-	r = globalThis, i = r.ShadowRoot && (r.ShadyCSS === void 0 || r.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, a = Symbol(), o = /* @__PURE__ */ new WeakMap(), s = class {
+	return t & 1 || dr(n, Symbol.toStringTag, { value: "Module" }), t & 2 ? n : Object.preventExtensions(n);
+}, 
+// node_modules/@lit/reactive-element/css-tag.js
+V, i, a, o, s, c, l, u, d, f = e((() => {
+	V = globalThis, i = V.ShadowRoot && (V.ShadyCSS === void 0 || V.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, a = Symbol(), o = /* @__PURE__ */ new WeakMap(), s = class {
 		constructor(e, t, n) {
 			if (this._$cssResult$ = !0, n !== a) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
 			this.cssText = e, this.t = t;
@@ -40,20 +42,22 @@ var e = Object.defineProperty, t = (e, t, n) => () => {
 	}, u = (e, t) => {
 		if (i) e.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
 		else for (let n of t) {
-			let t = document.createElement("style"), i = r.litNonce;
-			i !== void 0 && t.setAttribute("nonce", i), t.textContent = n.cssText, e.appendChild(t);
+			let t = document.createElement("style"), r = V.litNonce;
+			r !== void 0 && t.setAttribute("nonce", r), t.textContent = n.cssText, e.appendChild(t);
 		}
 	}, d = i ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((e) => {
 		let t = "";
 		for (let n of e.cssRules) t += n.cssText;
 		return c(t);
 	})(e) : e;
-})), p, m, h, ee, g, te, _, ne, v, y, b, x, S, re, C, w = t((() => {
-	f(), {is: p, defineProperty: m, getOwnPropertyDescriptor: h, getOwnPropertyNames: ee, getOwnPropertySymbols: g, getPrototypeOf: te} = Object, _ = globalThis, ne = _.trustedTypes, v = ne ? ne.emptyScript : "", y = _.reactiveElementPolyfillSupport, b = (e, t) => e, x = {
+})), 
+// node_modules/@lit/reactive-element/reactive-element.js
+p, m, h, ee, g, te, _, v, y, ne, b, x, S, C, w, T = e((() => {
+	f(), {is: p, defineProperty: m, getOwnPropertyDescriptor: h, getOwnPropertyNames: ee, getOwnPropertySymbols: g, getPrototypeOf: te} = Object, _ = globalThis, v = _.trustedTypes, y = v ? v.emptyScript : "", ne = _.reactiveElementPolyfillSupport, b = (e, t) => e, x = {
 		toAttribute(e, t) {
 			switch (t) {
 				case Boolean:
-					e = e ? v : null;
+					e = e ? y : null;
 					break;
 				case Object:
 				case Array: e = e == null ? e : JSON.stringify(e);
@@ -78,21 +82,21 @@ var e = Object.defineProperty, t = (e, t, n) => () => {
 			}
 			return n;
 		}
-	}, S = (e, t) => !p(e, t), re = {
+	}, S = (e, t) => !p(e, t), C = {
 		attribute: !0,
 		type: String,
 		converter: x,
 		reflect: !1,
 		useDefault: !1,
 		hasChanged: S
-	}, Symbol.metadata ??= Symbol("metadata"), _.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap(), C = class extends HTMLElement {
+	}, Symbol.metadata ??= Symbol("metadata"), _.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap(), w = class extends HTMLElement {
 		static addInitializer(e) {
 			this._$Ei(), (this.l ??= []).push(e);
 		}
 		static get observedAttributes() {
 			return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 		}
-		static createProperty(e, t = re) {
+		static createProperty(e, t = C) {
 			if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 				let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 				r !== void 0 && m(this.prototype, e, r);
@@ -118,7 +122,7 @@ var e = Object.defineProperty, t = (e, t, n) => () => {
 			};
 		}
 		static getPropertyOptions(e) {
-			return this.elementProperties.get(e) ?? re;
+			return this.elementProperties.get(e) ?? C;
 		}
 		static _$Ei() {
 			if (this.hasOwnProperty(b("elementProperties"))) return;
@@ -241,7 +245,7 @@ var e = Object.defineProperty, t = (e, t, n) => () => {
 			}
 			let e = !1, t = this._$AL;
 			try {
-				e = this.shouldUpdate(t), e ? (this.willUpdate(t), this._$EO?.forEach((e) => e.hostUpdate?.()), this.update(t)) : this._$EM();
+				(e = this.shouldUpdate(t)) ? (this.willUpdate(t), this._$EO?.forEach((e) => e.hostUpdate?.()), this.update(t)) : this._$EM();
 			} catch (t) {
 				throw e = !1, this._$EM(), t;
 			}
@@ -268,88 +272,89 @@ var e = Object.defineProperty, t = (e, t, n) => () => {
 		}
 		updated(e) {}
 		firstUpdated(e) {}
-	}, C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[b("elementProperties")] = /* @__PURE__ */ new Map(), C[b("finalized")] = /* @__PURE__ */ new Map(), y?.({ ReactiveElement: C }), (_.reactiveElementVersions ??= []).push("2.1.2");
+	}, w.elementStyles = [], w.shadowRootOptions = { mode: "open" }, w[b("elementProperties")] = /* @__PURE__ */ new Map(), w[b("finalized")] = /* @__PURE__ */ new Map(), ne?.({ ReactiveElement: w }), (_.reactiveElementVersions ??= []).push("2.1.2");
 }));
 // node_modules/lit-html/lit-html.js
-function ie(e, t) {
-	if (!de(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return se === void 0 ? t : se.createHTML(t);
+function E(e, t) {
+	if (!le(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return ae === void 0 ? t : ae.createHTML(t);
 }
-function T(e, t, n = e, r) {
-	if (t === P) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = A(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = T(e, i._$AS(e, t.values), i, r)), t;
+function D(e, t, n = e, r) {
+	if (t === I) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = M(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = D(e, i._$AS(e, t.values), i, r)), t;
 }
-var ae, oe, E, se, ce, D, le, ue, O, k, A, de, fe, pe, j, me, he, M, ge, _e, ve, ye, N, P, F, be, I, xe, Se, Ce, we, L, Te, Ee, De, Oe, ke, R = t((() => {
-	ae = globalThis, oe = (e) => e, E = ae.trustedTypes, se = E ? E.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ce = "$lit$", D = `lit$${Math.random().toFixed(9).slice(2)}$`, le = "?" + D, ue = `<${le}>`, O = document, k = () => O.createComment(""), A = (e) => e === null || typeof e != "object" && typeof e != "function", de = Array.isArray, fe = (e) => de(e) || typeof e?.[Symbol.iterator] == "function", pe = "[ 	\n\f\r]", j = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, me = /-->/g, he = />/g, M = RegExp(`>|${pe}(?:([^\\s"'>=/]+)(${pe}*=${pe}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), ge = /'/g, _e = /"/g, ve = /^(?:script|style|textarea|title)$/i, ye = (e) => (t, ...n) => ({
+var re, ie, O, ae, oe, k, se, ce, A, j, M, le, ue, de, N, et, tt, P, nt, rt, it, at, F, I, L, ot, R, st, ct, lt, ut, dt, en, tn, nn, rn, an, on = e((() => {
+	re = globalThis, ie = (e) => e, O = re.trustedTypes, ae = O ? O.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, oe = "$lit$", k = `lit$${Math.random().toFixed(9).slice(2)}$`, se = "?" + k, ce = `<${se}>`, A = document, j = () => A.createComment(""), M = (e) => e === null || typeof e != "object" && typeof e != "function", le = Array.isArray, ue = (e) => le(e) || typeof e?.[Symbol.iterator] == "function", de = "[ 	\n\f\r]", N = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, et = /-->/g, tt = />/g, P = RegExp(`>|${de}(?:([^\\s"'>=/]+)(${de}*=${de}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), nt = /'/g, rt = /"/g, it = /^(?:script|style|textarea|title)$/i, at = (e) => (t, ...n) => ({
 		_$litType$: e,
 		strings: t,
 		values: n
-	}), N = ye(1), ye(2), ye(3), P = Symbol.for("lit-noChange"), F = Symbol.for("lit-nothing"), be = /* @__PURE__ */ new WeakMap(), I = O.createTreeWalker(O, 129), xe = (e, t) => {
-		let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = j;
+	}), F = at(1), at(2), at(3), I = Symbol.for("lit-noChange"), L = Symbol.for("lit-nothing"), ot = /* @__PURE__ */ new WeakMap(), R = A.createTreeWalker(A, 129), st = (e, t) => {
+		let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = N;
 		for (let t = 0; t < n; t++) {
 			let n = e[t], s, c, l = -1, u = 0;
-			for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === j ? c[1] === "!--" ? o = me : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = M) : (ve.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = M) : o = he : o === M ? c[0] === ">" ? (o = i ?? j, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? M : c[3] === "\"" ? _e : ge) : o === _e || o === ge ? o = M : o === me || o === he ? o = j : (o = M, i = void 0);
-			let d = o === M && e[t + 1].startsWith("/>") ? " " : "";
-			a += o === j ? n + ue : l >= 0 ? (r.push(s), n.slice(0, l) + ce + n.slice(l) + D + d) : n + D + (l === -2 ? t : d);
+			for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === N ? c[1] === "!--" ? o = et : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = P) : (it.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = P) : o = tt : o === P ? c[0] === ">" ? (o = i ?? N, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? P : c[3] === "\"" ? rt : nt) : o === rt || o === nt ? o = P : o === et || o === tt ? o = N : (o = P, i = void 0);
+			let d = o === P && e[t + 1].startsWith("/>") ? " " : "";
+			a += o === N ? n + ce : l >= 0 ? (r.push(s), n.slice(0, l) + oe + n.slice(l) + k + d) : n + k + (l === -2 ? t : d);
 		}
-		return [ie(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-	}, Se = class e {
+		return [E(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+	}, ct = class e {
 		constructor({ strings: t, _$litType$: n }, r) {
 			let i;
 			this.parts = [];
-			let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = xe(t, n);
-			if (this.el = e.createElement(l, r), I.currentNode = this.el.content, n === 2 || n === 3) {
+			let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = st(t, n);
+			if (this.el = e.createElement(l, r), R.currentNode = this.el.content, n === 2 || n === 3) {
 				let e = this.el.content.firstChild;
 				e.replaceWith(...e.childNodes);
 			}
-			for (; (i = I.nextNode()) !== null && c.length < s;) {
+			for (; (i = R.nextNode()) !== null && c.length < s;) {
 				if (i.nodeType === 1) {
-					if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(ce)) {
-						let t = u[o++], n = i.getAttribute(e).split(D), r = /([.?@])?(.*)/.exec(t);
+					if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(oe)) {
+						let t = u[o++], n = i.getAttribute(e).split(k), r = /([.?@])?(.*)/.exec(t);
 						c.push({
 							type: 1,
 							index: a,
 							name: r[2],
 							strings: n,
-							ctor: r[1] === "." ? Te : r[1] === "?" ? Ee : r[1] === "@" ? De : L
+							ctor: r[1] === "." ? en : r[1] === "?" ? tn : r[1] === "@" ? nn : dt
 						}), i.removeAttribute(e);
-					} else e.startsWith(D) && (c.push({
+					} else e.startsWith(k) && (c.push({
 						type: 6,
 						index: a
 					}), i.removeAttribute(e));
-					if (ve.test(i.tagName)) {
-						let e = i.textContent.split(D), t = e.length - 1;
+					if (it.test(i.tagName)) {
+						let e = i.textContent.split(k), t = e.length - 1;
 						if (t > 0) {
-							i.textContent = E ? E.emptyScript : "";
-							for (let n = 0; n < t; n++) i.append(e[n], k()), I.nextNode(), c.push({
+							i.textContent = O ? O.emptyScript : "";
+							for (let n = 0; n < t; n++) i.append(e[n], j()), R.nextNode(), c.push({
 								type: 2,
 								index: ++a
 							});
-							i.append(e[t], k());
+							i.append(e[t], j());
 						}
 					}
 				} else if (i.nodeType === 8) {
-					if (i.data === le) c.push({
+					if (i.data === se) c.push({
 						type: 2,
 						index: a
 					});
 					else {
 						let e = -1;
-						for (; (e = i.data.indexOf(D, e + 1)) !== -1;) c.push({
+						for (; (e = i.data.indexOf(k, e + 1)) !== -1;) c.push({
 							type: 7,
 							index: a
-						}), e += D.length - 1;
+						}), e += k.length - 1;
 					}
 				}
 				a++;
 			}
 		}
 		static createElement(e, t) {
-			let n = O.createElement("template");
+			let n = A.createElement("template");
 			return n.innerHTML = e, n;
 		}
-	}, Ce = class {
+	}, lt = class {
 		constructor(e, t) {
 			this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 		}
@@ -360,28 +365,28 @@ var ae, oe, E, se, ce, D, le, ue, O, k, A, de, fe, pe, j, me, he, M, ge, _e, ve,
 			return this._$AM._$AU;
 		}
 		u(e) {
-			let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? O).importNode(t, !0);
-			I.currentNode = r;
-			let i = I.nextNode(), a = 0, o = 0, s = n[0];
+			let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? A).importNode(t, !0);
+			R.currentNode = r;
+			let i = R.nextNode(), a = 0, o = 0, s = n[0];
 			for (; s !== void 0;) {
 				if (a === s.index) {
 					let t;
-					s.type === 2 ? t = new we(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new Oe(i, this, e)), this._$AV.push(t), s = n[++o];
+					s.type === 2 ? t = new ut(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new rn(i, this, e)), this._$AV.push(t), s = n[++o];
 				}
-				a !== s?.index && (i = I.nextNode(), a++);
+				a !== s?.index && (i = R.nextNode(), a++);
 			}
-			return I.currentNode = O, r;
+			return R.currentNode = A, r;
 		}
 		p(e) {
 			let t = 0;
 			for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 		}
-	}, we = class e {
+	}, ut = class e {
 		get _$AU() {
 			return this._$AM?._$AU ?? this._$Cv;
 		}
 		constructor(e, t, n, r) {
-			this.type = 2, this._$AH = F, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+			this.type = 2, this._$AH = L, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 		}
 		get parentNode() {
 			let e = this._$AA.parentNode, t = this._$AM;
@@ -394,7 +399,7 @@ var ae, oe, E, se, ce, D, le, ue, O, k, A, de, fe, pe, j, me, he, M, ge, _e, ve,
 			return this._$AB;
 		}
 		_$AI(e, t = this) {
-			e = T(this, e, t), A(e) ? e === F || e == null || e === "" ? (this._$AH !== F && this._$AR(), this._$AH = F) : e !== this._$AH && e !== P && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? fe(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+			e = D(this, e, t), M(e) ? e === L || e == null || e === "" ? (this._$AH !== L && this._$AR(), this._$AH = L) : e !== this._$AH && e !== I && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ue(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 		}
 		O(e) {
 			return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -403,36 +408,36 @@ var ae, oe, E, se, ce, D, le, ue, O, k, A, de, fe, pe, j, me, he, M, ge, _e, ve,
 			this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 		}
 		_(e) {
-			this._$AH !== F && A(this._$AH) ? this._$AA.nextSibling.data = e : this.T(O.createTextNode(e)), this._$AH = e;
+			this._$AH !== L && M(this._$AH) ? this._$AA.nextSibling.data = e : this.T(A.createTextNode(e)), this._$AH = e;
 		}
 		$(e) {
-			let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = Se.createElement(ie(n.h, n.h[0]), this.options)), n);
+			let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = ct.createElement(E(n.h, n.h[0]), this.options)), n);
 			if (this._$AH?._$AD === r) this._$AH.p(t);
 			else {
-				let e = new Ce(r, this), n = e.u(this.options);
+				let e = new lt(r, this), n = e.u(this.options);
 				e.p(t), this.T(n), this._$AH = e;
 			}
 		}
 		_$AC(e) {
-			let t = be.get(e.strings);
-			return t === void 0 && be.set(e.strings, t = new Se(e)), t;
+			let t = ot.get(e.strings);
+			return t === void 0 && ot.set(e.strings, t = new ct(e)), t;
 		}
 		k(t) {
-			de(this._$AH) || (this._$AH = [], this._$AR());
+			le(this._$AH) || (this._$AH = [], this._$AR());
 			let n = this._$AH, r, i = 0;
-			for (let a of t) i === n.length ? n.push(r = new e(this.O(k()), this.O(k()), this, this.options)) : r = n[i], r._$AI(a), i++;
+			for (let a of t) i === n.length ? n.push(r = new e(this.O(j()), this.O(j()), this, this.options)) : r = n[i], r._$AI(a), i++;
 			i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 		}
 		_$AR(e = this._$AA.nextSibling, t) {
 			for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-				let t = oe(e).nextSibling;
-				oe(e).remove(), e = t;
+				let t = ie(e).nextSibling;
+				ie(e).remove(), e = t;
 			}
 		}
 		setConnected(e) {
 			this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 		}
-	}, L = class {
+	}, dt = class {
 		get tagName() {
 			return this.element.tagName;
 		}
@@ -440,47 +445,47 @@ var ae, oe, E, se, ce, D, le, ue, O, k, A, de, fe, pe, j, me, he, M, ge, _e, ve,
 			return this._$AM._$AU;
 		}
 		constructor(e, t, n, r, i) {
-			this.type = 1, this._$AH = F, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = F;
+			this.type = 1, this._$AH = L, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = L;
 		}
 		_$AI(e, t = this, n, r) {
 			let i = this.strings, a = !1;
-			if (i === void 0) e = T(this, e, t, 0), a = !A(e) || e !== this._$AH && e !== P, a && (this._$AH = e);
+			if (i === void 0) e = D(this, e, t, 0), (a = !M(e) || e !== this._$AH && e !== I) && (this._$AH = e);
 			else {
 				let r = e, o, s;
-				for (e = i[0], o = 0; o < i.length - 1; o++) s = T(this, r[n + o], t, o), s === P && (s = this._$AH[o]), a ||= !A(s) || s !== this._$AH[o], s === F ? e = F : e !== F && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+				for (e = i[0], o = 0; o < i.length - 1; o++) (s = D(this, r[n + o], t, o)) === I && (s = this._$AH[o]), a ||= !M(s) || s !== this._$AH[o], s === L ? e = L : e !== L && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 			}
 			a && !r && this.j(e);
 		}
 		j(e) {
-			e === F ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+			e === L ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 		}
-	}, Te = class extends L {
+	}, en = class extends dt {
 		constructor() {
 			super(...arguments), this.type = 3;
 		}
 		j(e) {
-			this.element[this.name] = e === F ? void 0 : e;
+			this.element[this.name] = e === L ? void 0 : e;
 		}
-	}, Ee = class extends L {
+	}, tn = class extends dt {
 		constructor() {
 			super(...arguments), this.type = 4;
 		}
 		j(e) {
-			this.element.toggleAttribute(this.name, !!e && e !== F);
+			this.element.toggleAttribute(this.name, !!e && e !== L);
 		}
-	}, De = class extends L {
+	}, nn = class extends dt {
 		constructor(e, t, n, r, i) {
 			super(e, t, n, r, i), this.type = 5;
 		}
 		_$AI(e, t = this) {
-			if ((e = T(this, e, t, 0) ?? F) === P) return;
-			let n = this._$AH, r = e === F && n !== F || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== F && (n === F || r);
+			if ((e = D(this, e, t, 0) ?? L) === I) return;
+			let n = this._$AH, r = e === L && n !== L || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== L && (n === L || r);
 			r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 		}
 		handleEvent(e) {
 			typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 		}
-	}, Oe = class {
+	}, rn = class {
 		constructor(e, t, n) {
 			this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 		}
@@ -488,18 +493,20 @@ var ae, oe, E, se, ce, D, le, ue, O, k, A, de, fe, pe, j, me, he, M, ge, _e, ve,
 			return this._$AM._$AU;
 		}
 		_$AI(e) {
-			T(this, e);
+			D(this, e);
 		}
-	}, (0, ae.litHtmlPolyfillSupport)?.(Se, we), (ae.litHtmlVersions ??= []).push("3.3.3"), ke = (e, t, n) => {
+	}, (0, re.litHtmlPolyfillSupport)?.(ct, ut), (re.litHtmlVersions ??= []).push("3.3.3"), an = (e, t, n) => {
 		let r = n?.renderBefore ?? t, i = r._$litPart$;
 		if (i === void 0) {
 			let e = n?.renderBefore ?? null;
-			r._$litPart$ = i = new we(t.insertBefore(k(), e), e, void 0, n ?? {});
+			r._$litPart$ = i = new ut(t.insertBefore(j(), e), e, void 0, n ?? {});
 		}
 		return i._$AI(e), i;
 	};
-})), Ae, z, je = t((() => {
-	w(), w(), R(), R(), Ae = globalThis, z = class extends C {
+})), 
+// node_modules/lit-element/lit-element.js
+sn, z, cn = e((() => {
+	T(), T(), on(), on(), sn = globalThis, z = class extends w {
 		constructor() {
 			super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 		}
@@ -509,7 +516,7 @@ var ae, oe, E, se, ce, D, le, ue, O, k, A, de, fe, pe, j, me, he, M, ge, _e, ve,
 		}
 		update(e) {
 			let t = this.render();
-			this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ke(t, this.renderRoot, this.renderOptions);
+			this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = an(t, this.renderRoot, this.renderOptions);
 		}
 		connectedCallback() {
 			super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -518,33 +525,39 @@ var ae, oe, E, se, ce, D, le, ue, O, k, A, de, fe, pe, j, me, he, M, ge, _e, ve,
 			super.disconnectedCallback(), this._$Do?.setConnected(!1);
 		}
 		render() {
-			return P;
+			return I;
 		}
-	}, z._$litElement$ = !0, z.finalized = !0, Ae.litElementHydrateSupport?.({ LitElement: z }), (0, Ae.litElementPolyfillSupport)?.({ LitElement: z }), (Ae.litElementVersions ??= []).push("4.2.2");
-})), Me = t((() => {})), Ne = t((() => {
-	w(), R(), je(), Me();
-})), Pe, Fe = t((() => {
-	Pe = (e) => (t, n) => {
+	}, z._$litElement$ = !0, z.finalized = !0, sn.litElementHydrateSupport?.({ LitElement: z }), (0, sn.litElementPolyfillSupport)?.({ LitElement: z }), (sn.litElementVersions ??= []).push("4.2.2");
+})), 
+// node_modules/lit-html/is-server.js
+ln = e((() => {})), 
+// node_modules/lit/index.js
+un = e((() => {
+	T(), on(), cn(), ln();
+})), 
+// node_modules/@lit/reactive-element/decorators/custom-element.js
+dn, er = e((() => {
+	dn = (e) => (t, n) => {
 		n === void 0 ? customElements.define(e, t) : n.addInitializer(() => {
 			customElements.define(e, t);
 		});
 	};
 }));
 // node_modules/@lit/reactive-element/decorators/property.js
-function Ie(e) {
-	return (t, n) => typeof n == "object" ? Re(e, t, n) : ((e, t, n) => {
+function tr(e) {
+	return (t, n) => typeof n == "object" ? rr(e, t, n) : ((e, t, n) => {
 		let r = t.hasOwnProperty(n);
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
-var Le, Re, ze = t((() => {
-	w(), Le = {
+var nr, rr, ir = e((() => {
+	T(), nr = {
 		attribute: !0,
 		type: String,
 		converter: x,
 		reflect: !1,
 		hasChanged: S
-	}, Re = (e = Le, t, n) => {
+	}, rr = (e = nr, t, n) => {
 		let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 		if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
 			let { name: r } = n;
@@ -570,29 +583,41 @@ var Le, Re, ze = t((() => {
 }));
 // node_modules/@lit/reactive-element/decorators/state.js
 function B(e) {
-	return Ie({
+	return tr({
 		...e,
 		state: !0,
 		attribute: !1
 	});
 }
-var Be = t((() => {
-	ze();
-})), Ve = t((() => {})), He = t((() => {})), Ue = t((() => {})), We = t((() => {})), Ge = t((() => {})), Ke = t((() => {
-	Fe(), ze(), Be(), Ve(), He(), Ue(), We(), Ge();
+var ar = e((() => {
+	ir();
+})), 
+// node_modules/@lit/reactive-element/decorators/query.js
+or = e((() => {})), 
+// node_modules/@lit/reactive-element/decorators/query-all.js
+sr = e((() => {})), 
+// node_modules/@lit/reactive-element/decorators/query-async.js
+cr = e((() => {})), 
+// node_modules/@lit/reactive-element/decorators/query-assigned-elements.js
+lr = e((() => {})), 
+// node_modules/@lit/reactive-element/decorators/query-assigned-nodes.js
+ur = e((() => {})), 
+// node_modules/lit/decorators.js
+n = e((() => {
+	er(), ir(), ar(), or(), sr(), cr(), lr(), ur();
 }));
-Ne(), Ke();
-var qe = {
+un(), n();
+var ei = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, Je = (e) => (...t) => ({
+}, r = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), Ye = class {
+}), ti = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -608,10 +633,10 @@ var qe = {
 	}
 };
 // node_modules/lit-html/directives/class-map.js
-R();
-var V = Je(class extends Ye {
+on();
+var H = r(class extends ti {
 	constructor(e) {
-		if (super(e), e.type !== qe.ATTRIBUTE || e.name !== "class" || e.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
+		if (super(e), e.type !== ei.ATTRIBUTE || e.name !== "class" || e.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
 	}
 	render(e) {
 		return " " + Object.keys(e).filter((t) => e[t]).join(" ") + " ";
@@ -628,14 +653,14 @@ var V = Je(class extends Ye {
 			let r = !!t[e];
 			r === this.st.has(e) || this.nt?.has(e) || (r ? (n.add(e), this.st.add(e)) : (n.remove(e), this.st.delete(e)));
 		}
-		return P;
+		return I;
 	}
 });
 // node_modules/lit-html/directives/style-map.js
-R();
-var Xe = "important", Ze = " !" + Xe, Qe = Je(class extends Ye {
+on();
+var ni = "important", ri = " !" + ni, ii = r(class extends ti {
 	constructor(e) {
-		if (super(e), e.type !== qe.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+		if (super(e), e.type !== ei.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
 	}
 	render(e) {
 		return Object.keys(e).reduce((t, n) => {
@@ -651,25 +676,22 @@ var Xe = "important", Ze = " !" + Xe, Qe = Je(class extends Ye {
 			let r = t[e];
 			if (r != null) {
 				this.ft.add(e);
-				let t = typeof r == "string" && r.endsWith(Ze);
-				e.includes("-") || t ? n.setProperty(e, t ? r.slice(0, -11) : r, t ? Xe : "") : n[e] = r;
+				let t = typeof r == "string" && r.endsWith(ri);
+				e.includes("-") || t ? n.setProperty(e, t ? r.slice(0, -11) : r, t ? ni : "") : n[e] = r;
 			}
 		}
-		return P;
+		return I;
 	}
 });
 // src/targets.ts
-function H(e) {
+function U(e) {
 	return e == null ? [] : Array.isArray(e) ? e : [e];
 }
-function $e(e) {
-	return e ? Object.values(e).some((e) => H(e).length > 0) : !1;
-}
-function et(e, t) {
-	let n = /* @__PURE__ */ new Set(), r = e.entities ?? {}, i = e.devices ?? {}, a = e.areas ?? {}, o = new Set(H(t.area_id));
-	for (let e of H(t.floor_id)) for (let t of Object.values(a)) t.floor_id === e && o.add(t.area_id);
-	let s = new Set(H(t.device_id)), c = new Set(H(t.label_id));
-	for (let e of H(t.entity_id)) n.add(e);
+function ai(e, t) {
+	let n = /* @__PURE__ */ new Set(), r = e.entities ?? {}, i = e.devices ?? {}, a = e.areas ?? {}, o = new Set(U(t.area_id));
+	for (let e of U(t.floor_id)) for (let t of Object.values(a)) t.floor_id === e && o.add(t.area_id);
+	let s = new Set(U(t.device_id)), c = new Set(U(t.label_id));
+	for (let e of U(t.entity_id)) n.add(e);
 	for (let e of Object.values(r)) {
 		let t = e.device_id ? i[e.device_id] : void 0, r = e.area_id ?? t?.area_id ?? void 0;
 		r && o.has(r) && n.add(e.entity_id), e.device_id && s.has(e.device_id) && n.add(e.entity_id), e.labels?.some((e) => c.has(e)) && n.add(e.entity_id), t?.labels?.some((e) => c.has(e)) && n.add(e.entity_id);
@@ -677,41 +699,26 @@ function et(e, t) {
 	return n;
 }
 // src/relevance.ts
-function U(e, t) {
-	let n = lt.get(e);
+function W(e, t) {
+	let n = ea.get(e);
 	if (n && n.entities === t?.entities && n.devices === t?.devices) return n.ids;
 	let r = new Set([e.target?.entity_id ?? [], e.also_show_entities ?? []].flat());
-	if (t && e.also_show_labels?.length) for (let n of et(t, { label_id: e.also_show_labels })) r.add(n);
-	return lt.set(e, {
+	if (t && e.also_show_labels?.length) for (let n of ai(t, { label_id: e.also_show_labels })) r.add(n);
+	return ea.set(e, {
 		entities: t?.entities,
 		devices: t?.devices,
 		ids: r
 	}), r;
 }
-function tt(e, t, n) {
-	if (!e.hide_devices?.length) return !1;
-	let r = t?.entities?.[n]?.device_id;
-	return !r || !e.hide_devices.includes(r) ? !1 : !U(e, t).has(n);
-}
-function nt(e) {
+function oi(e) {
 	let t = e.domain ?? e.entity_id?.split(".")[0];
 	return (t === "automation" || t === "script") && e.state === void 0 && e.message !== void 0;
 }
-function rt(e) {
+function si(e) {
 	return !!(e.context_user_id || e.context_event_type || e.context_entity_id || e.context_name || e.context_service);
 }
-function it(e, t, n) {
-	let r = e.domain ?? e.entity_id?.split(".")[0] ?? "homeassistant";
-	if (e.entity_id && U(t, n).has(e.entity_id) || t.also_show_domains?.includes(r) || t.include_domains?.length || nt(e)) return !0;
-	if (ot.has(r)) return !!e.context_user_id;
-	if (r === "binary_sensor") {
-		let t = e.entity_id && n?.states[e.entity_id]?.attributes.device_class;
-		return t ? st.has(t) : rt(e);
-	}
-	return at.has(r);
-}
-var at, ot, st, ct, lt, ut = t((() => {
-	at = /* @__PURE__ */ new Set([
+var ci, li, ui, di, ea, ta = e((() => {
+	ci = /* @__PURE__ */ new Set([
 		"light",
 		"switch",
 		"fan",
@@ -732,7 +739,7 @@ var at, ot, st, ct, lt, ut = t((() => {
 		"event",
 		"doorbell",
 		"homeassistant"
-	]), ot = /* @__PURE__ */ new Set([
+	]), li = /* @__PURE__ */ new Set([
 		"input_boolean",
 		"input_select",
 		"input_number",
@@ -746,7 +753,7 @@ var at, ot, st, ct, lt, ut = t((() => {
 		"remote",
 		"automation",
 		"script"
-	]), st = /* @__PURE__ */ new Set([
+	]), ui = /* @__PURE__ */ new Set([
 		"door",
 		"garage_door",
 		"opening",
@@ -766,388 +773,38 @@ var at, ot, st, ct, lt, ut = t((() => {
 		"vibration",
 		"sound",
 		"plug"
-	]), ct = /* @__PURE__ */ new Set([
+	]), di = /* @__PURE__ */ new Set([
 		"person",
 		"device_tracker",
 		"homeassistant"
-	]), lt = /* @__PURE__ */ new WeakMap();
+	]), ea = /* @__PURE__ */ new WeakMap();
 }));
 // src/people.ts
-function W(e) {
+function G(e) {
 	return (e.activity ?? "meaningful") === "meaningful" && !e.include_domains?.length;
 }
-function dt(e, t, n) {
-	if (!W(n)) return t;
-	let r = U(n, e);
-	for (let n of t) {
-		if (n.domain !== "person" || !n.entityId) continue;
-		let r = e.states[n.entityId]?.attributes.device_trackers;
-		if (!Array.isArray(r)) continue;
-		let i = t.find((e) => e.domain === "device_tracker" && e.entityId && r.includes(e.entityId) && e.verb === n.verb && Math.abs(e.when - n.when) <= ft);
-		i && !n.cause?.actor && (n.cause = {
-			trigger: `device ${i.name}`,
-			triggerEntityId: i.entityId
-		});
-	}
-	return t.filter((e) => !(e.domain === "device_tracker" && !(e.entityId && r.has(e.entityId))));
-}
-var ft, pt = t((() => {
-	ut(), ft = 6e4;
-}));
-// src/context.ts
-function mt(e, t) {
-	return t.replace(wt, (t) => e.states[t]?.attributes.friendly_name ?? t);
-}
-function ht(e, t) {
-	for (let [n, r] of Object.entries(e.states)) if (n.startsWith("person.") && r.attributes.user_id === t) return {
-		entityId: n,
-		name: r.attributes.friendly_name ?? n,
-		picture: r.attributes.entity_picture
-	};
-}
-function gt(e) {
-	if (e) return e.match(/\b[a-z_]+\.[a-z0-9_]+\b/)?.[0];
-}
-function _t(e) {
-	if (e.context_source) return e.context_source;
-	if (e.context_message?.startsWith("triggered by ")) return e.context_message.slice(13);
-}
-function vt(e) {
-	return e.replace(/event 'automation_triggered'/g, "another automation");
-}
-function yt(e, t) {
-	let n = t.context_source;
-	return !n && t.context_message?.startsWith("triggered by ") && (n = t.context_message.slice(13)), n ? vt(mt(e, n)) : void 0;
-}
-function bt(e, t) {
-	let n = ht(e, t);
-	return n ? {
-		kind: "user",
-		name: n.name,
-		entityId: n.entityId,
-		picture: n.picture
-	} : e.user && e.user.id === t ? {
-		kind: "user",
-		name: e.user.name
-	} : {
-		kind: "user",
-		name: "A user"
-	};
-}
-function xt(e, t, n) {
-	return (t ? e.states[t]?.attributes.friendly_name : void 0) ?? n ?? t ?? "Unknown";
-}
-function St(e, t) {
-	let n = t.context_event_type;
-	if (n === "automation_triggered" || n === "script_started") return {
-		actor: {
-			kind: n === "automation_triggered" ? "automation" : "script",
-			name: xt(e, t.context_entity_id, t.context_name ?? t.context_entity_id_name),
-			entityId: t.context_entity_id
-		},
-		trigger: yt(e, t),
-		triggerEntityId: gt(_t(t))
-	};
-	if (t.context_user_id) {
-		let n = bt(e, t.context_user_id);
-		return t.context_domain && t.context_service && (n.detail = `${t.context_domain}.${t.context_service}`), { actor: n };
-	}
-	if (n === "call_service" && t.context_domain && t.context_service) {
-		let e = `${t.context_domain}.${t.context_service}`;
-		return t.context_domain === "scene" ? { actor: {
-			kind: "scene",
-			name: "A scene",
-			detail: e
-		} } : { actor: {
-			kind: "service",
-			name: e,
-			detail: e
-		} };
-	}
-	if (n === "logbook_entry" && t.context_name) return { actor: {
-		kind: "other",
-		name: t.context_name
-	} };
-	if (t.context_entity_id) return { actor: {
-		kind: "entity",
-		name: xt(e, t.context_entity_id, t.context_entity_id_name),
-		entityId: t.context_entity_id,
-		detail: t.context_message
-	} };
-	if (t.context_name) return { actor: {
-		kind: "other",
-		name: t.context_name
-	} };
-}
-function Ct(e, t) {
-	let n = t.source ?? (t.message?.startsWith("triggered by ") ? t.message.slice(13) : void 0);
-	return n ? vt(mt(e, n)) : void 0;
-}
-var wt, Tt = t((() => {
-	wt = /\b([a-z_]+)\.([a-z0-9_]+)\b/g;
-}));
-// src/appearance.ts
-function Et(e, t) {
-	return t || (e === "homeassistant" ? "mdi:home-assistant" : Dt);
-}
-function G(e, t, n, r, i) {
-	let a = "var(--state-icon-color, var(--primary-text-color))";
-	if (i && e === "vacuum" && r !== "alert" && r !== "unavailable") {
-		let e = "var(--state-vacuum-active-color, var(--teal-color, #009688))";
-		return n ? `var(--state-vacuum-${n}-color, ${e})` : e;
-	}
-	if (!i) return r === "unavailable" ? "var(--state-unavailable-color)" : a;
-	switch (r) {
-		case "unavailable": return "var(--state-unavailable-color, var(--disabled-text-color))";
-		case "alert": return "var(--error-color)";
-		case "inactive": return `var(--state-${e}-inactive-color, var(--state-inactive-color, ${a}))`;
-		case "active": {
-			let r = `var(--state-${e}-active-color, var(--state-active-color, ${a}))`, i = n ? `var(--state-${e}-${n}-color, ${r})` : r;
-			return t && n ? `var(--state-${e}-${t}-${n}-color, ${i})` : i;
-		}
-		default: return a;
-	}
-}
-var Dt, Ot, kt, At = t((() => {
-	Dt = "mdi:information-outline", Ot = {
-		user: "mdi:account",
-		automation: "mdi:robot",
-		script: "mdi:script-text",
-		scene: "mdi:palette",
-		service: "mdi:cog-play",
-		entity: "mdi:circle-medium",
-		other: "mdi:information-outline"
-	}, kt = "var(--error-color)";
-}));
-// src/runs.ts
-function jt(e, t) {
-	return t.map((t) => e.states[t]?.attributes.friendly_name ?? t).join(", ");
-}
-function Mt(e, t, n, r, i, a, o) {
-	let s = r.kind === "say";
-	return {
-		key: `action|${t.key}|${i}`,
-		when: t.when,
-		entityId: s ? r.speakers[0] : void 0,
-		domain: s ? "media_player" : "notify",
-		name: s ? r.speakers.length ? jt(e, r.speakers) : "Speaker" : "Notification",
-		verb: s ? `said “${r.text}”` : `sent “${r.title ? `${r.title}: ` : ""}${r.text}”`,
-		tone: "active",
-		icon: s ? "mdi:bullhorn" : "mdi:bell-ring",
-		fixedIcon: !0,
-		isPerson: !1,
-		isRun: !1,
-		count: 1,
-		rich: !0,
-		cause: {
-			actor: n,
-			by: o,
-			trigger: t.cause?.trigger,
-			triggerEntityId: t.cause?.triggerEntityId
-		},
-		accent: G("media_player", void 0, "playing", "active", a)
-	};
-}
-function Nt(e, t, n, r, i, a = /* @__PURE__ */ new Set()) {
-	let o = /* @__PURE__ */ new Set(), s = [];
-	for (let c of t) {
-		if (!c.isRun || c.rich || (n !== "all" && !(c.entityId && a.has(c.entityId)) && o.add(c), n === "none" || !i)) continue;
-		let l = i(c) ?? [], u = c.domain === "script" ? "script" : "automation", d = {
-			kind: u,
-			name: c.name,
-			entityId: c.entityId,
-			icon: Ot[u]
-		}, f = c.cause?.actor?.kind === "user" ? c.cause.actor : void 0, p = f ? d : c.cause?.actor ?? d, m = /* @__PURE__ */ new Set([c.entityId, p.entityId]);
-		l.forEach((n, i) => {
-			s.push(Mt(e, c, p, n, i, r, f));
-			for (let e of t) e !== c && e.entityId && n.speakers.includes(e.entityId) && m.has(e.cause?.actor?.entityId) && Math.abs(e.when - c.when) <= Pt && o.add(e);
-		});
-	}
-	return [...t.filter((e) => !o.has(e)), ...s];
-}
-var Pt, Ft = t((() => {
-	At(), Pt = 9e4;
-}));
-// src/vacuum.ts
-function It(e) {
-	return Object.values(e.entities ?? {}).filter((e) => e.platform === "tapo_rv30" && e.entity_id.startsWith("vacuum.")).map((e) => e.entity_id);
-}
-function Lt(e) {
-	let t = e.match(/^(You started|Started) cleaning (.+?)\.(?: (.+))?$/s);
-	return t ? {
-		byUser: t[1] === "You started",
-		names: t[2],
-		why: t[3]?.replace(/\.$/, "")
-	} : { byUser: e.startsWith("You") };
-}
-function Rt(e, t, n) {
-	let r;
-	for (let i of e) {
-		if (i.kind !== "start" || n.has(i)) continue;
-		let e = Math.abs(i.ts - t);
-		e <= Jt && (!r || e < Math.abs(r.ts - t)) && (r = i);
-	}
-	return r;
-}
-function zt(e) {
-	let t = e.match(/^(.+?) came home: (.*?)\.?$/s);
-	return t ? {
-		people: t[1],
-		note: t[2]
-	} : void 0;
-}
-function Bt(e, t) {
-	let n = t.split(/, | and /).map((e) => e.trim()), r = n.length === 1 ? Object.values(e.states).find((e) => e.entity_id.startsWith("person.") && e.attributes.friendly_name === n[0]) : void 0;
-	return {
-		kind: "user",
-		name: t,
-		entityId: r?.entity_id,
-		picture: r?.attributes.entity_picture
-	};
-}
-function Vt() {
-	return {
-		kind: "other",
-		name: "Cleaning planner",
-		icon: "mdi:calendar-clock"
-	};
-}
-function Ht(e) {
-	return {
-		kind: "user",
-		name: e.user?.name ?? "You"
-	};
-}
-function Ut(e) {
-	let t = [];
-	return e.minutes != null && t.push(`${e.minutes} min`), e.area != null && t.push(`${e.area} m²`), e.emptied_bin && t.push("bin emptied"), t;
-}
-function Wt(e, t, n) {
-	let r = e.states[t.entityId]?.attributes.friendly_name ?? t.entityId, i = n.state_color ?? !0, a = [], o = /* @__PURE__ */ new Set(), s = {
-		entityId: t.entityId,
-		domain: "vacuum",
-		name: r,
-		isPerson: !1,
-		isRun: !1,
-		count: 1,
-		rich: !0,
-		fixedIcon: !0
-	};
-	for (let n of t.runs) {
-		let r = Rt(t.log, n.started, o);
-		r && o.add(r);
-		let c = r ? Lt(r.text) : void 0, l = !!n.error, u;
-		r && c ? u = {
-			actor: c.byUser ? Ht(e) : Vt(),
-			trigger: c.why
-		} : n.start_type != null && Gt[n.start_type] && (u = { actor: {
-			kind: "other",
-			name: Gt[n.start_type],
-			icon: "mdi:gesture-tap"
-		} }), a.push({
-			...s,
-			key: `vac|${t.entityId}|start|${n.started}`,
-			when: n.started * 1e3,
-			verb: c?.names ? `started cleaning ${c.names}` : "started cleaning",
-			tone: "active",
-			phase: "start",
-			icon: "mdi:robot-vacuum",
-			details: n.rule_name ? [`preset “${n.rule_name}”`] : void 0,
-			cause: u,
-			accent: G("vacuum", void 0, "cleaning", "active", i)
-		});
-		let d = (n.started + (n.minutes ?? 0) * 60) * 1e3;
-		a.push({
-			...s,
-			key: `vac|${t.entityId}|finish|${n.started}`,
-			when: Math.max(d, n.started * 1e3 + 1e3),
-			verb: l ? `stopped with error ${n.error}` : c?.names ? `finished cleaning ${c.names}` : "finished cleaning",
-			tone: l ? "alert" : "inactive",
-			phase: "finish",
-			icon: l ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
-			details: Ut(n),
-			accent: l ? kt : G("vacuum", void 0, "docked", "inactive", i)
-		});
-	}
-	let c = t.log.filter((e) => e.kind === "return"), l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Set();
-	for (let e of t.log.filter((e) => e.kind === "docked")) {
-		let t = c.find((t) => !u.has(t) && t.ts <= e.ts && e.ts - t.ts <= 1800);
-		t && (l.set(e, t), u.add(t));
-	}
-	let d = new Set(t.runs.map((e) => e.started));
-	for (let n of t.log) {
-		if (!qt.has(n.kind) || o.has(n) || n.kind === "done" && t.runs.length > 0 || n.kind === "start" && [...d].some((e) => Math.abs(e - n.ts) <= Jt) || u.has(n)) continue;
-		let r = n.kind === "start" ? Lt(n.text) : void 0, c = n.kind === "docked" ? l.get(n) : void 0, f = c ? zt(c.text) : void 0;
-		if (f) {
-			a.push({
-				...s,
-				key: `vac|${t.entityId}|log|${n.ts}|docked`,
-				when: n.ts * 1e3,
-				verb: "was sent home",
-				tone: "neutral",
-				icon: "mdi:robot-vacuum",
-				details: [f.note.charAt(0).toUpperCase() + f.note.slice(1)],
-				cause: {
-					actor: Bt(e, f.people),
-					trigger: "coming home"
-				},
-				accent: G("vacuum", void 0, "docked", "inactive", i)
-			});
-			continue;
-		}
-		let p = n.kind === "error" ? "alert" : n.kind === "start" ? "active" : "neutral";
-		a.push({
-			...s,
-			key: `vac|${t.entityId}|log|${n.ts}|${n.kind}`,
-			when: n.ts * 1e3,
-			verb: r?.names ? `started cleaning ${r.names}` : "",
-			text: r?.names ? void 0 : n.text.replace(/\.$/, ""),
-			tone: p,
-			phase: n.kind === "start" ? "start" : n.kind === "done" ? "finish" : void 0,
-			icon: n.kind === "error" ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
-			cause: {
-				actor: r?.byUser ? Ht(e) : Vt(),
-				trigger: r?.why
-			},
-			accent: p === "alert" ? kt : G("vacuum", void 0, "cleaning", p === "active" ? "active" : "neutral", i)
-		});
-	}
-	return a;
-}
-var Gt, Kt, qt, Jt, Yt = t((() => {
-	At(), Gt = {
-		0: "the robot button",
-		1: "the Tapo app",
-		2: "Alexa",
-		3: "Google Assistant",
-		4: "the robot's schedule",
-		5: "an automation",
-		6: "IFTTT",
-		7: "Alice"
-	}, Kt = {
-		cleaning: "start",
-		docked: "finish"
-	}, qt = /* @__PURE__ */ new Set([
-		"start",
-		"done",
-		"override",
-		"return",
-		"docked",
-		"skip",
-		"error"
-	]), Jt = 300;
+var na, ra = e((() => {
+	ta(), na = 6e4;
 }));
 // src/strings.ts
-function Xt(e) {
+function ia(e, t) {
+	if (aa(t) === "es") {
+		if (ua[e]) return ua[e];
+		let [, t, n, r] = e.match(/^((?:ya |no |se )*)(\S+)(.*)$/s) ?? [];
+		return n && la[n] ? `${t}${la[n]}${r}` : e;
+	}
+	return e.startsWith("was ") ? `were ${e.slice(4)}` : e.startsWith("is ") ? `are ${e.slice(3)}` : e;
+}
+function aa(e) {
 	return (e ?? "en").split("-")[0].toLowerCase();
 }
 function K(e, t, n) {
-	let r = Qt[Xt(t)]?.[e] ?? Zt[e] ?? e;
+	let r = da[aa(t)]?.[e] ?? oa[e] ?? e;
 	if (n) for (let [e, t] of Object.entries(n)) r = r.split(`{${e}}`).join(String(t));
 	return r;
 }
-var Zt, Qt, $t = t((() => {
-	Zt = {
+var oa, sa, ca, la, ua, da, q = e((() => {
+	oa = {
 		"was opened": "was opened",
 		"was closed": "was closed",
 		"was unlocked": "was unlocked",
@@ -1252,131 +909,609 @@ var Zt, Qt, $t = t((() => {
 		"latest: {verb}": "latest: {verb}",
 		"{shown} and {more} more": "{shown} and {more} more",
 		"just now": "just now",
-		"{count} changes in the last {minutes} min": "{count} changes in the last {minutes} min"
-	}, Qt = {
-		en: Zt,
-		de: {
-			"was opened": "wurde geöffnet",
-			"was closed": "wurde geschlossen",
-			"was unlocked": "wurde entriegelt",
-			"was locked": "wurde verriegelt",
-			"detected motion": "Bewegung erkannt",
-			"motion cleared": "Keine Bewegung erkannt",
-			"started moving": "hat sich in Bewegung gesetzt",
-			"stopped moving": "hat die Bewegung beendet",
-			"detected occupancy": "Belegung erkannt",
-			"occupancy cleared": "Frei",
-			"detected presence": "Anwesenheit erkannt",
-			"presence cleared": "Abwesend",
-			"detected smoke": "Rauch erkannt",
-			"smoke cleared": "Kein Rauch erkannt",
-			"detected gas": "Gas erkannt",
-			"gas cleared": "Kein Gas erkannt",
-			"detected carbon monoxide": "Kohlenmonoxid erkannt",
-			"carbon monoxide cleared": "Kein Kohlenmonoxid erkannt",
-			"detected moisture": "Feuchtigkeit erkannt",
-			"became dry": "Trocken",
-			"reported a problem": "Problem erkannt",
-			"problem resolved": "Problem behoben",
-			"is unsafe": "ist unsicher",
-			"is safe": "ist sicher",
-			"detected tampering": "Manipulation erkannt",
-			"tampering cleared": "Keine Manipulation erkannt",
-			connected: "Verbunden",
-			disconnected: "Getrennt",
-			"was plugged in": "wurde eingesteckt",
-			"was unplugged": "wurde ausgesteckt",
-			"detected power": "Strom erkannt",
-			"lost power": "Stromversorgung unterbrochen",
-			"reported low battery": "Batterie niedrig",
-			"battery is normal": "Batterie normal",
-			"started charging": "Ladevorgang gestartet",
-			"stopped charging": "Ladevorgang beendet",
-			"got cold": "ist kalt geworden",
-			"is no longer cold": "ist nicht mehr kalt",
-			"got hot": "ist heiß geworden",
-			"is no longer hot": "ist nicht mehr heiß",
-			"detected light": "Licht erkannt",
-			"no longer detects light": "Kein Licht mehr erkannt",
-			"detected sound": "Geräusch erkannt",
-			"no longer detects sound": "Kein Geräusch mehr erkannt",
-			"detected vibration": "Vibration erkannt",
-			"vibration cleared": "Keine Vibration erkannt",
-			"started running": "hat den Betrieb aufgenommen",
-			"stopped running": "hat den Betrieb beendet",
-			"has an update available": "Update verfügbar",
-			"is up to date": "ist aktuell",
-			"is locking": "verriegelt",
-			"is unlocking": "entriegelt",
-			"is opening": "öffnet",
-			"is jammed": "blockiert",
-			"started opening": "begann sich zu öffnen",
-			"started closing": "begann sich zu schließen",
-			"was disarmed": "wurde deaktiviert",
-			"was armed (home)": "wurde im Zuhause-Modus aktiviert",
-			"was armed (away)": "wurde im Abwesenheitsmodus aktiviert",
-			"was armed (night)": "wurde im Nachtmodus aktiviert",
-			"was armed (vacation)": "wurde im Urlaubsmodus aktiviert",
-			"was armed (custom bypass)": "wurde mit benutzerdefinierter Umgehung aktiviert",
-			"is pending": "wartet",
-			"is arming": "wird aktiviert",
-			"is disarming": "wird deaktiviert",
-			"was triggered": "wurde ausgelöst",
-			"started playing": "Wiedergabe gestartet",
-			paused: "pausiert",
-			"is idle": "Leerlauf",
-			"is buffering": "puffert",
-			"went to standby": "in den Standby gewechselt",
-			"started cleaning": "Reinigung gestartet",
-			"returned to its dock": "zur Ladestation zurückgekehrt",
-			"is returning to its dock": "kehrt zur Ladestation zurück",
-			"reported an error": "Fehler gemeldet",
-			"started mowing": "Mähen gestartet",
-			started: "gestartet",
-			finished: "abgeschlossen",
-			rose: "ist gestiegen",
-			set: "wurde gesetzt",
-			rang: "hat geklingelt",
-			"detected a person": "Person erkannt",
-			"was pressed": "wurde gedrückt",
-			"was double-pressed": "wurde doppelt gedrückt",
-			"was triple-pressed": "wurde dreimal gedrückt",
-			"was long-pressed": "wurde lange gedrückt",
-			"reported {text}": "meldete {text}",
-			"detected an event": "Ereignis erkannt",
-			"arrived home": "ist nach Hause gekommen",
-			"left home": "hat das Zuhause verlassen",
-			"arrived at {zone}": "ist in {zone} angekommen",
-			"became unavailable": "ist nicht verfügbar",
-			"became unknown": "ist unbekannt",
-			"was activated": "wurde aktiviert",
-			"was turned on": "wurde eingeschaltet",
-			"was turned off": "wurde ausgeschaltet",
-			"changed to {value}": "wurde zu {value}",
-			"was triggered {n} times": "wurde {n}-mal ausgelöst",
-			"{verb} {n} times": "{verb} ({n}-mal)",
-			"fired {n} times": "wurde {n}-mal ausgelöst",
-			"changed {n} times": "{n}-mal geändert",
-			"latest: {verb}": "zuletzt: {verb}",
-			"{shown} and {more} more": "{shown} und {more} weitere",
-			"just now": "gerade eben",
-			"{count} changes in the last {minutes} min": "{count} Änderungen in den letzten {minutes} Min."
-		}
+		"{count} changes in the last {minutes} min": "{count} changes in the last {minutes} min",
+		ran: "ran",
+		"said “{text}”": "said “{text}”",
+		"sent “{text}”": "sent “{text}”",
+		Speaker: "Speaker",
+		Notification: "Notification",
+		"A user": "A user",
+		"A scene": "A scene",
+		"another automation": "another automation",
+		by: "by",
+		via: "via",
+		"triggered by": "triggered by",
+		"{count} times": "{count} times",
+		"Loading…": "Loading…",
+		"No activity in the last hour": "No activity in the last hour",
+		"No activity in the last {n} hours": "No activity in the last {n} hours",
+		"No activity in the last {n} days": "No activity in the last {n} days",
+		updates: "updates",
+		lights: "lights",
+		switches: "switches",
+		sensors: "sensors",
+		covers: "covers",
+		fans: "fans",
+		locks: "locks",
+		thermostats: "thermostats",
+		"media players": "media players",
+		toggles: "toggles",
+		automations: "automations",
+		scripts: "scripts",
+		buttons: "buttons",
+		numbers: "numbers",
+		selects: "selects",
+		"{domain} entities": "{domain} entities"
+	}, sa = {
+		"was opened": "wurde geöffnet",
+		"was closed": "wurde geschlossen",
+		"was unlocked": "wurde entriegelt",
+		"was locked": "wurde verriegelt",
+		"detected motion": "Bewegung erkannt",
+		"motion cleared": "Keine Bewegung erkannt",
+		"started moving": "hat sich in Bewegung gesetzt",
+		"stopped moving": "hat die Bewegung beendet",
+		"detected occupancy": "Belegung erkannt",
+		"occupancy cleared": "Frei",
+		"detected presence": "Anwesenheit erkannt",
+		"presence cleared": "Abwesend",
+		"detected smoke": "Rauch erkannt",
+		"smoke cleared": "Kein Rauch erkannt",
+		"detected gas": "Gas erkannt",
+		"gas cleared": "Kein Gas erkannt",
+		"detected carbon monoxide": "Kohlenmonoxid erkannt",
+		"carbon monoxide cleared": "Kein Kohlenmonoxid erkannt",
+		"detected moisture": "Feuchtigkeit erkannt",
+		"became dry": "Trocken",
+		"reported a problem": "Problem erkannt",
+		"problem resolved": "Problem behoben",
+		"is unsafe": "ist unsicher",
+		"is safe": "ist sicher",
+		"detected tampering": "Manipulation erkannt",
+		"tampering cleared": "Keine Manipulation erkannt",
+		connected: "Verbunden",
+		disconnected: "Getrennt",
+		"was plugged in": "wurde eingesteckt",
+		"was unplugged": "wurde ausgesteckt",
+		"detected power": "Strom erkannt",
+		"lost power": "Stromversorgung unterbrochen",
+		"reported low battery": "Batterie niedrig",
+		"battery is normal": "Batterie normal",
+		"started charging": "Ladevorgang gestartet",
+		"stopped charging": "Ladevorgang beendet",
+		"got cold": "ist kalt geworden",
+		"is no longer cold": "ist nicht mehr kalt",
+		"got hot": "ist heiß geworden",
+		"is no longer hot": "ist nicht mehr heiß",
+		"detected light": "Licht erkannt",
+		"no longer detects light": "Kein Licht mehr erkannt",
+		"detected sound": "Geräusch erkannt",
+		"no longer detects sound": "Kein Geräusch mehr erkannt",
+		"detected vibration": "Vibration erkannt",
+		"vibration cleared": "Keine Vibration erkannt",
+		"started running": "hat den Betrieb aufgenommen",
+		"stopped running": "hat den Betrieb beendet",
+		"has an update available": "Update verfügbar",
+		"is up to date": "ist aktuell",
+		"is locking": "verriegelt",
+		"is unlocking": "entriegelt",
+		"is opening": "öffnet",
+		"is jammed": "blockiert",
+		"started opening": "begann sich zu öffnen",
+		"started closing": "begann sich zu schließen",
+		"was disarmed": "wurde deaktiviert",
+		"was armed (home)": "wurde im Zuhause-Modus aktiviert",
+		"was armed (away)": "wurde im Abwesenheitsmodus aktiviert",
+		"was armed (night)": "wurde im Nachtmodus aktiviert",
+		"was armed (vacation)": "wurde im Urlaubsmodus aktiviert",
+		"was armed (custom bypass)": "wurde mit benutzerdefinierter Umgehung aktiviert",
+		"is pending": "wartet",
+		"is arming": "wird aktiviert",
+		"is disarming": "wird deaktiviert",
+		"was triggered": "wurde ausgelöst",
+		"started playing": "Wiedergabe gestartet",
+		paused: "pausiert",
+		"is idle": "Leerlauf",
+		"is buffering": "puffert",
+		"went to standby": "in den Standby gewechselt",
+		"started cleaning": "Reinigung gestartet",
+		"returned to its dock": "zur Ladestation zurückgekehrt",
+		"is returning to its dock": "kehrt zur Ladestation zurück",
+		"reported an error": "Fehler gemeldet",
+		"started mowing": "Mähen gestartet",
+		started: "gestartet",
+		finished: "abgeschlossen",
+		rose: "ist gestiegen",
+		set: "wurde gesetzt",
+		rang: "hat geklingelt",
+		"detected a person": "Person erkannt",
+		"was pressed": "wurde gedrückt",
+		"was double-pressed": "wurde doppelt gedrückt",
+		"was triple-pressed": "wurde dreimal gedrückt",
+		"was long-pressed": "wurde lange gedrückt",
+		"reported {text}": "meldete {text}",
+		"detected an event": "Ereignis erkannt",
+		"arrived home": "ist nach Hause gekommen",
+		"left home": "hat das Zuhause verlassen",
+		"arrived at {zone}": "ist in {zone} angekommen",
+		"became unavailable": "ist nicht verfügbar",
+		"became unknown": "ist unbekannt",
+		"was activated": "wurde aktiviert",
+		"was turned on": "wurde eingeschaltet",
+		"was turned off": "wurde ausgeschaltet",
+		"changed to {value}": "wurde zu {value}",
+		"was triggered {n} times": "wurde {n}-mal ausgelöst",
+		"{verb} {n} times": "{verb} ({n}-mal)",
+		"fired {n} times": "wurde {n}-mal ausgelöst",
+		"changed {n} times": "{n}-mal geändert",
+		"latest: {verb}": "zuletzt: {verb}",
+		"{shown} and {more} more": "{shown} und {more} weitere",
+		"just now": "gerade eben",
+		"{count} changes in the last {minutes} min": "{count} Änderungen in den letzten {minutes} Min."
+	}, ca = {
+		"was opened": "se abrió",
+		"was closed": "se cerró",
+		"was unlocked": "se desbloqueó",
+		"was locked": "se bloqueó",
+		"detected motion": "detectó movimiento",
+		"motion cleared": "dejó de detectar movimiento",
+		"started moving": "empezó a moverse",
+		"stopped moving": "dejó de moverse",
+		"detected occupancy": "detectó ocupación",
+		"occupancy cleared": "dejó de detectar ocupación",
+		"detected presence": "detectó presencia",
+		"presence cleared": "dejó de detectar presencia",
+		"detected smoke": "detectó humo",
+		"smoke cleared": "dejó de detectar humo",
+		"detected gas": "detectó gas",
+		"gas cleared": "dejó de detectar gas",
+		"detected carbon monoxide": "detectó monóxido de carbono",
+		"carbon monoxide cleared": "dejó de detectar monóxido de carbono",
+		"detected moisture": "detectó humedad",
+		"became dry": "dejó de detectar humedad",
+		"reported a problem": "informó un problema",
+		"problem resolved": "ya no informa problemas",
+		"is unsafe": "no es seguro",
+		"is safe": "es seguro",
+		"detected tampering": "detectó manipulación",
+		"tampering cleared": "dejó de detectar manipulación",
+		connected: "se conectó",
+		disconnected: "se desconectó",
+		"was plugged in": "se enchufó",
+		"was unplugged": "se desenchufó",
+		"detected power": "detectó corriente",
+		"lost power": "se quedó sin corriente",
+		"reported low battery": "informó batería baja",
+		"battery is normal": "tiene la batería normal",
+		"started charging": "empezó a cargar",
+		"stopped charging": "dejó de cargar",
+		"got cold": "se enfrió",
+		"is no longer cold": "ya no está frío",
+		"got hot": "se calentó",
+		"is no longer hot": "ya no está caliente",
+		"detected light": "detectó luz",
+		"no longer detects light": "dejó de detectar luz",
+		"detected sound": "detectó sonido",
+		"no longer detects sound": "dejó de detectar sonido",
+		"detected vibration": "detectó vibración",
+		"vibration cleared": "dejó de detectar vibración",
+		"started running": "empezó a funcionar",
+		"stopped running": "dejó de funcionar",
+		"has an update available": "tiene una actualización disponible",
+		"is up to date": "está al día",
+		"is locking": "se está bloqueando",
+		"is unlocking": "se está desbloqueando",
+		"is opening": "se está abriendo",
+		"is jammed": "se atascó",
+		"started opening": "empezó a abrirse",
+		"started closing": "empezó a cerrarse",
+		"was disarmed": "se desarmó",
+		"was armed (home)": "se armó (en casa)",
+		"was armed (away)": "se armó (ausente)",
+		"was armed (night)": "se armó (noche)",
+		"was armed (vacation)": "se armó (vacaciones)",
+		"was armed (custom bypass)": "se armó (exclusión personalizada)",
+		"is pending": "está pendiente",
+		"is arming": "se está armando",
+		"is disarming": "se está desarmando",
+		"was triggered": "se activó",
+		"started playing": "empezó a reproducir",
+		paused: "se pausó",
+		"is idle": "está inactivo",
+		"is buffering": "está cargando contenido",
+		"went to standby": "pasó a modo de espera",
+		"started cleaning": "empezó a limpiar",
+		"returned to its dock": "volvió a su base",
+		"is returning to its dock": "está volviendo a su base",
+		"reported an error": "informó un error",
+		"started mowing": "empezó a cortar el césped",
+		started: "empezó",
+		finished: "terminó",
+		rose: "salió",
+		set: "se puso",
+		rang: "sonó",
+		"detected a person": "detectó a una persona",
+		"was pressed": "se pulsó",
+		"was double-pressed": "se pulsó dos veces",
+		"was triple-pressed": "se pulsó tres veces",
+		"was long-pressed": "se mantuvo pulsado",
+		"reported {text}": "informó {text}",
+		"detected an event": "detectó un evento",
+		"arrived home": "llegó a casa",
+		"left home": "salió de casa",
+		"arrived at {zone}": "llegó a {zone}",
+		"became unavailable": "dejó de estar disponible",
+		"became unknown": "pasó a estado desconocido",
+		"was activated": "se activó",
+		"was turned on": "se encendió",
+		"was turned off": "se apagó",
+		"changed to {value}": "cambió a {value}",
+		"was triggered {n} times": "se activó {n} veces",
+		"{verb} {n} times": "{verb} {n} veces",
+		"fired {n} times": "se activó {n} veces",
+		"changed {n} times": "cambió {n} veces",
+		"latest: {verb}": "último: {verb}",
+		"{shown} and {more} more": "{shown} y {more} más",
+		"just now": "ahora mismo",
+		"{count} changes in the last {minutes} min": "{count} cambios en {minutes} min",
+		ran: "se ejecutó",
+		"said “{text}”": "dijo “{text}”",
+		"sent “{text}”": "envió “{text}”",
+		Speaker: "Altavoz",
+		Notification: "Notificación",
+		"A user": "un usuario",
+		"A scene": "una escena",
+		"another automation": "otra automatización",
+		by: "por",
+		via: "mediante",
+		"triggered by": "activado por",
+		"{count} times": "{count} veces",
+		"Loading…": "Cargando…",
+		"No activity in the last hour": "Sin actividad en la última hora",
+		"No activity in the last {n} hours": "Sin actividad en las últimas {n} horas",
+		"No activity in the last {n} days": "Sin actividad en los últimos {n} días",
+		updates: "actualizaciones",
+		lights: "luces",
+		switches: "interruptores",
+		sensors: "sensores",
+		covers: "persianas",
+		fans: "ventiladores",
+		locks: "cerraduras",
+		thermostats: "termostatos",
+		"media players": "reproductores",
+		toggles: "conmutadores",
+		automations: "automatizaciones",
+		scripts: "scripts",
+		buttons: "botones",
+		numbers: "números",
+		selects: "selectores",
+		"{domain} entities": "entidades de {domain}"
+	}, la = {
+		abrió: "abrieron",
+		cerró: "cerraron",
+		desbloqueó: "desbloquearon",
+		bloqueó: "bloquearon",
+		detectó: "detectaron",
+		dejó: "dejaron",
+		empezó: "empezaron",
+		informó: "informaron",
+		informa: "informan",
+		es: "son",
+		conectó: "conectaron",
+		desconectó: "desconectaron",
+		enchufó: "enchufaron",
+		desenchufó: "desenchufaron",
+		quedó: "quedaron",
+		tiene: "tienen",
+		enfrió: "enfriaron",
+		calentó: "calentaron",
+		está: "están",
+		atascó: "atascaron",
+		desarmó: "desarmaron",
+		armó: "armaron",
+		activó: "activaron",
+		pausó: "pausaron",
+		pasó: "pasaron",
+		volvió: "volvieron",
+		terminó: "terminaron",
+		salió: "salieron",
+		puso: "pusieron",
+		sonó: "sonaron",
+		pulsó: "pulsaron",
+		mantuvo: "mantuvieron",
+		llegó: "llegaron",
+		encendió: "encendieron",
+		apagó: "apagaron",
+		cambió: "cambiaron",
+		ejecutó: "ejecutaron",
+		dijo: "dijeron",
+		envió: "enviaron"
+	}, ua = {
+		"es seguro": "son seguros",
+		"no es seguro": "no son seguros",
+		"ya no está frío": "ya no están fríos",
+		"ya no está caliente": "ya no están calientes",
+		"está inactivo": "están inactivos",
+		"está pendiente": "están pendientes",
+		"se mantuvo pulsado": "se mantuvieron pulsados"
+	}, da = {
+		en: oa,
+		de: sa,
+		es: ca
 	};
 }));
+// src/context.ts
+function eo(e, t) {
+	return t.replace(io, (t) => e.states[t]?.attributes.friendly_name ?? t);
+}
+function to(e) {
+	if (e) return e.match(/\b[a-z_]+\.[a-z0-9_]+\b/)?.[0];
+}
+function no(e, t) {
+	return e.replace(/event 'automation_triggered'/g, K("another automation", t));
+}
+function ro(e, t, n) {
+	return (t ? e.states[t]?.attributes.friendly_name : void 0) ?? n ?? t ?? "Unknown";
+}
+var io, ao = e((() => {
+	q(), io = /\b([a-z_]+)\.([a-z0-9_]+)\b/g;
+}));
+function J(e, t, n, r, i) {
+	let a = "var(--state-icon-color, var(--primary-text-color))";
+	if (i && e === "vacuum" && r !== "alert" && r !== "unavailable") {
+		let e = "var(--state-vacuum-active-color, var(--teal-color, #009688))";
+		return n ? `var(--state-vacuum-${n}-color, ${e})` : e;
+	}
+	if (!i) return r === "unavailable" ? "var(--state-unavailable-color)" : a;
+	switch (r) {
+		case "unavailable": return "var(--state-unavailable-color, var(--disabled-text-color))";
+		case "alert": return "var(--error-color)";
+		case "inactive": return `var(--state-${e}-inactive-color, var(--state-inactive-color, ${a}))`;
+		case "active": {
+			let r = `var(--state-${e}-active-color, var(--state-active-color, ${a}))`, i = n ? `var(--state-${e}-${n}-color, ${r})` : r;
+			return t && n ? `var(--state-${e}-${t}-${n}-color, ${i})` : i;
+		}
+		default: return a;
+	}
+}
+var oo, so, co, lo = e((() => {
+	oo = "mdi:information-outline", so = {
+		user: "mdi:account",
+		automation: "mdi:robot",
+		script: "mdi:script-text",
+		scene: "mdi:palette",
+		service: "mdi:cog-play",
+		entity: "mdi:circle-medium",
+		other: "mdi:information-outline"
+	}, co = "var(--error-color)";
+}));
+function uo(e, t, n, r, i, a, o) {
+	let s = r.kind === "say", c = e.locale?.language;
+	return {
+		key: `action|${t.key}|${i}`,
+		when: t.when,
+		entityId: s ? r.speakers[0] : void 0,
+		domain: s ? "media_player" : "notify",
+		name: s ? r.speakers.length ? (
+		// src/runs.ts
+		function(e, t) {
+			return t.map((t) => e.states[t]?.attributes.friendly_name ?? t).join(", ");
+		})(e, r.speakers) : K("Speaker", c) : K("Notification", c),
+		verb: s ? K("said “{text}”", c, { text: r.text }) : K("sent “{text}”", c, { text: `${r.title ? `${r.title}: ` : ""}${r.text}` }),
+		tone: "active",
+		icon: s ? "mdi:bullhorn" : "mdi:bell-ring",
+		fixedIcon: !0,
+		isPerson: !1,
+		isRun: !1,
+		count: 1,
+		rich: !0,
+		cause: {
+			actor: n,
+			by: o,
+			trigger: t.cause?.trigger,
+			triggerEntityId: t.cause?.triggerEntityId
+		},
+		accent: J("media_player", void 0, "playing", "active", a)
+	};
+}
+function es(e, t, n, r, i, a = /* @__PURE__ */ new Set()) {
+	let o = /* @__PURE__ */ new Set(), s = [];
+	for (let c of t) {
+		if (!c.isRun || c.rich || (n !== "all" && !(c.entityId && a.has(c.entityId)) && o.add(c), n === "none" || !i)) continue;
+		let l = i(c) ?? [], u = c.domain === "script" ? "script" : "automation", d = {
+			kind: u,
+			name: c.name,
+			entityId: c.entityId,
+			icon: so[u]
+		}, f = c.cause?.actor?.kind === "user" ? c.cause.actor : void 0, p = f ? d : c.cause?.actor ?? d, m = /* @__PURE__ */ new Set([c.entityId, p.entityId]);
+		l.forEach((n, i) => {
+			s.push(uo(e, c, p, n, i, r, f));
+			for (let e of t) e !== c && e.entityId && n.speakers.includes(e.entityId) && m.has(e.cause?.actor?.entityId) && Math.abs(e.when - c.when) <= ts && o.add(e);
+		});
+	}
+	return [...t.filter((e) => !o.has(e)), ...s];
+}
+var ts, ns = e((() => {
+	lo(), q(), ts = 9e4;
+}));
+function rs(e) {
+	let t = e.match(/^(You started|Started) cleaning (.+?)\.(?: (.+))?$/s);
+	return t ? {
+		byUser: t[1] === "You started",
+		names: t[2],
+		why: t[3]?.replace(/\.$/, "")
+	} : { byUser: e.startsWith("You") };
+}
+function is(e, t, n) {
+	let r;
+	for (let i of e) {
+		if (i.kind !== "start" || n.has(i)) continue;
+		let e = Math.abs(i.ts - t);
+		e <= nc && (!r || e < Math.abs(r.ts - t)) && (r = i);
+	}
+	return r;
+}
+function as(e) {
+	let t = e.match(/^(.+?) came home: (.*?)\.?$/s);
+	return t ? {
+		people: t[1],
+		note: t[2]
+	} : void 0;
+}
+function os(e, t) {
+	let n = t.split(/, | and /).map((e) => e.trim()), r = n.length === 1 ? Object.values(e.states).find((e) => e.entity_id.startsWith("person.") && e.attributes.friendly_name === n[0]) : void 0;
+	return {
+		kind: "user",
+		name: t,
+		entityId: r?.entity_id,
+		picture: r?.attributes.entity_picture
+	};
+}
+function ss() {
+	return {
+		kind: "other",
+		name: "Cleaning planner",
+		icon: "mdi:calendar-clock"
+	};
+}
+function cs(e) {
+	return {
+		kind: "user",
+		name: e.user?.name ?? "You"
+	};
+}
+function ls(e) {
+	let t = [];
+	return e.minutes != null && t.push(`${e.minutes} min`), e.area != null && t.push(`${e.area} m²`), e.emptied_bin && t.push("bin emptied"), t;
+}
+function us(e, t, n) {
+	let r = e.states[t.entityId]?.attributes.friendly_name ?? t.entityId, i = n.state_color ?? !0, a = [], o = /* @__PURE__ */ new Set(), s = {
+		entityId: t.entityId,
+		domain: "vacuum",
+		name: r,
+		isPerson: !1,
+		isRun: !1,
+		count: 1,
+		rich: !0,
+		fixedIcon: !0
+	};
+	for (let n of t.runs) {
+		let r = is(t.log, n.started, o);
+		r && o.add(r);
+		let c = r ? rs(r.text) : void 0, l = !!n.error, u;
+		r && c ? u = {
+			actor: c.byUser ? cs(e) : ss(),
+			trigger: c.why
+		} : n.start_type != null && ds[n.start_type] && (u = { actor: {
+			kind: "other",
+			name: ds[n.start_type],
+			icon: "mdi:gesture-tap"
+		} }), a.push({
+			...s,
+			key: `vac|${t.entityId}|start|${n.started}`,
+			when: n.started * 1e3,
+			verb: c?.names ? `started cleaning ${c.names}` : "started cleaning",
+			tone: "active",
+			phase: "start",
+			icon: "mdi:robot-vacuum",
+			details: n.rule_name ? [`preset “${n.rule_name}”`] : void 0,
+			cause: u,
+			accent: J("vacuum", void 0, "cleaning", "active", i)
+		});
+		let d = (n.started + (n.minutes ?? 0) * 60) * 1e3;
+		a.push({
+			...s,
+			key: `vac|${t.entityId}|finish|${n.started}`,
+			when: Math.max(d, n.started * 1e3 + 1e3),
+			verb: l ? `stopped with error ${n.error}` : c?.names ? `finished cleaning ${c.names}` : "finished cleaning",
+			tone: l ? "alert" : "inactive",
+			phase: "finish",
+			icon: l ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
+			details: ls(n),
+			accent: l ? co : J("vacuum", void 0, "docked", "inactive", i)
+		});
+	}
+	let c = t.log.filter((e) => e.kind === "return"), l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Set();
+	for (let e of t.log.filter((e) => e.kind === "docked")) {
+		let t = c.find((t) => !u.has(t) && t.ts <= e.ts && e.ts - t.ts <= 1800);
+		t && (l.set(e, t), u.add(t));
+	}
+	let d = new Set(t.runs.map((e) => e.started));
+	for (let n of t.log) {
+		if (!tc.has(n.kind) || o.has(n) || n.kind === "done" && t.runs.length > 0 || n.kind === "start" && [...d].some((e) => Math.abs(e - n.ts) <= nc) || u.has(n)) continue;
+		let r = n.kind === "start" ? rs(n.text) : void 0, c = n.kind === "docked" ? l.get(n) : void 0, f = c ? as(c.text) : void 0;
+		if (f) {
+			a.push({
+				...s,
+				key: `vac|${t.entityId}|log|${n.ts}|docked`,
+				when: n.ts * 1e3,
+				verb: "was sent home",
+				tone: "neutral",
+				icon: "mdi:robot-vacuum",
+				details: [f.note.charAt(0).toUpperCase() + f.note.slice(1)],
+				cause: {
+					actor: os(e, f.people),
+					trigger: "coming home"
+				},
+				accent: J("vacuum", void 0, "docked", "inactive", i)
+			});
+			continue;
+		}
+		let p = n.kind === "error" ? "alert" : n.kind === "start" ? "active" : "neutral";
+		a.push({
+			...s,
+			key: `vac|${t.entityId}|log|${n.ts}|${n.kind}`,
+			when: n.ts * 1e3,
+			verb: r?.names ? `started cleaning ${r.names}` : "",
+			text: r?.names ? void 0 : n.text.replace(/\.$/, ""),
+			tone: p,
+			phase: n.kind === "start" ? "start" : n.kind === "done" ? "finish" : void 0,
+			icon: n.kind === "error" ? "mdi:robot-vacuum-alert" : "mdi:robot-vacuum",
+			cause: {
+				actor: r?.byUser ? cs(e) : ss(),
+				trigger: r?.why
+			},
+			accent: p === "alert" ? co : J("vacuum", void 0, "cleaning", p === "active" ? "active" : "neutral", i)
+		});
+	}
+	return a;
+}
+var ds, ec, tc, nc, rc = e((() => {
+	lo(), ds = {
+		0: "the robot button",
+		1: "the Tapo app",
+		2: "Alexa",
+		3: "Google Assistant",
+		4: "the robot's schedule",
+		5: "an automation",
+		6: "IFTTT",
+		7: "Alice"
+	}, ec = {
+		cleaning: "start",
+		docked: "finish"
+	}, tc = /* @__PURE__ */ new Set([
+		"start",
+		"done",
+		"override",
+		"return",
+		"docked",
+		"skip",
+		"error"
+	]), nc = 300;
+}));
 // src/noise.ts
-function en(e, t) {
+function ic(e, t) {
 	return e.length > t ? `${e.slice(0, t - 1).trimEnd()}…` : e;
 }
-function tn(e) {
+function ac(e) {
 	return e.entityId ?? e.name;
 }
-function nn(e, t, n = /* @__PURE__ */ new Set(), r, i = 10, a = 10) {
+function oc(e, t, n = /* @__PURE__ */ new Set(), r, i = 10, a = 10) {
 	if (t === "show") return e;
 	let o = i * 6e4, s = /* @__PURE__ */ new Map();
 	for (let t of e) {
 		if (t.rich || t.entityId && n.has(t.entityId)) continue;
-		let e = tn(t), r = s.get(e);
+		let e = ac(t), r = s.get(e);
 		r ? r.push(t) : s.set(e, [t]);
 	}
 	let c = /* @__PURE__ */ new Map();
@@ -1401,12 +1536,12 @@ function nn(e, t, n = /* @__PURE__ */ new Set(), r, i = 10, a = 10) {
 		let a = e.length, o = i.domain === "event", s = o && e.every((e) => e.verb === i.verb);
 		u.push({
 			...i,
-			key: `chatty|${tn(i)}|${e[0].when}`,
+			key: `chatty|${ac(i)}|${e[0].when}`,
 			verb: i.isRun ? K("was triggered {n} times", r, { n: a }) : s ? K("{verb} {n} times", r, {
 				n: a,
 				verb: i.verb
 			}) : K(o ? "fired {n} times" : "changed {n} times", r, { n: a }),
-			details: i.isRun || s ? void 0 : [K("latest: {verb}", r, { verb: en(i.verb, 70) })],
+			details: i.isRun || s ? void 0 : [K("latest: {verb}", r, { verb: ic(i.verb, 70) })],
 			isRun: !1,
 			count: 1,
 			rich: !0
@@ -1414,70 +1549,25 @@ function nn(e, t, n = /* @__PURE__ */ new Set(), r, i = 10, a = 10) {
 	}
 	return u;
 }
-function rn(e) {
-	return ln[e] ?? `${e.replace(/_/g, " ")} entities`;
+function sc(e, t) {
+	return uc[e] ? K(uc[e], t) : K("{domain} entities", t, { domain: e.replace(/_/g, " ") });
 }
-function an(e) {
-	return e.startsWith("was ") ? `were ${e.slice(4)}` : e.startsWith("is ") ? `are ${e.slice(3)}` : e;
-}
-function on(e, t) {
+function cc(e, t) {
 	return (e.cause?.actor?.name ?? "") === (t.cause?.actor?.name ?? "") && (e.cause?.trigger ?? "") === (t.cause?.trigger ?? "");
 }
-function sn(e, t) {
-	let n = /* @__PURE__ */ new Map(), r = [];
-	for (let t of e) {
-		if (t.rich || !t.entityId) continue;
-		let e = `${t.domain}|${t.verb}|${t.tone}`, i = n.get(e);
-		if (i && i.oldest - t.when <= 1e4) i.members.push(t), i.oldest = t.when;
-		else {
-			let i = {
-				members: [t],
-				oldest: t.when
-			};
-			n.set(e, i), r.push(i);
-		}
-	}
-	let i = /* @__PURE__ */ new Map();
-	for (let { members: e } of r) {
-		let n = new Set(e.map((e) => e.entityId));
-		if (n.size < 3) continue;
-		let r = e[0], a = [...new Set(e.map((e) => e.name))], o = a.slice(0, 6).join(", ");
-		i.set(r, {
-			...r,
-			key: `burst|${r.key}`,
-			entityId: void 0,
-			name: `${n.size} ${rn(r.domain)}`,
-			verb: an(r.verb),
-			details: [a.length > 6 ? K("{shown} and {more} more", t, {
-				shown: o,
-				more: a.length - 6
-			}) : o],
-			cause: e.every((e) => on(e, r)) ? r.cause : void 0,
-			count: 1,
-			stateValue: void 0,
-			rich: !0
-		});
-		for (let t of e.slice(1)) i.set(t, null);
-	}
-	return i.size === 0 ? e : e.flatMap((e) => {
-		if (!i.has(e)) return [e];
-		let t = i.get(e);
-		return t ? [t] : [];
-	});
-}
-function cn(e, t, n = /* @__PURE__ */ new Set()) {
+function lc(e, t, n = /* @__PURE__ */ new Set()) {
 	let r = /* @__PURE__ */ new Set();
 	for (let i of t) {
 		if (i.rich || !i.entityId) continue;
 		let a = e.states[i.entityId]?.attributes.entity_id;
 		if (!Array.isArray(a) || a.length === 0) continue;
 		let o = new Set(a.filter((e) => typeof e == "string"));
-		for (let e of t) e !== i && !e.rich && e.entityId && !n.has(e.entityId) && o.has(e.entityId) && e.verb === i.verb && Math.abs(e.when - i.when) <= un && r.add(e);
+		for (let e of t) e !== i && !e.rich && e.entityId && !n.has(e.entityId) && o.has(e.entityId) && e.verb === i.verb && Math.abs(e.when - i.when) <= dc && r.add(e);
 	}
 	return r.size ? t.filter((e) => !r.has(e)) : t;
 }
-var ln, un, dn = t((() => {
-	$t(), ln = {
+var uc, dc, el = e((() => {
+	q(), uc = {
 		update: "updates",
 		light: "lights",
 		switch: "switches",
@@ -1494,35 +1584,22 @@ var ln, un, dn = t((() => {
 		button: "buttons",
 		number: "numbers",
 		select: "selects"
-	}, un = 3e4;
+	}, dc = 3e4;
 }));
-// src/colors.ts
-function fn(e) {
-	let t = e.trim();
-	return t in hn ? `var(--${t}-color, ${hn[t]})` : t === "primary" ? "var(--primary-color)" : t;
-}
-function pn(e, t, n) {
+function tl(e, t, n) {
 	if (!e?.length) return;
 	let r, i;
 	for (let a of e) a?.match && a.color && (a.match.includes(".") ? a.match === t && (i = a.color) : a.match === n && (r = a.color));
 	let a = i ?? r;
-	return a ? fn(a) : void 0;
+	return a ? (
+	// src/colors.ts
+	function(e) {
+		let t = e.trim();
+		return t in nl ? `var(--${t}-color, ${nl[t]})` : t === "primary" ? "var(--primary-color)" : t;
+	})(a) : void 0;
 }
-function mn(e, t) {
-	let n = t.colors;
-	if (!n?.length) return e;
-	for (let t of e) {
-		let e = pn(n, t.entityId, t.domain);
-		e && (t.accent = e);
-		for (let e of t.effects ?? []) {
-			let t = pn(n, e.entityId, e.domain);
-			t && (e.accent = t);
-		}
-	}
-	return e;
-}
-var hn, gn = t((() => {
-	hn = {
+var nl, rl = e((() => {
+	nl = {
 		red: "#f44336",
 		pink: "#e91e63",
 		purple: "#926bc7",
@@ -1549,7 +1626,7 @@ var hn, gn = t((() => {
 	};
 }));
 // src/effects.ts
-function _n(e) {
+function il(e) {
 	return {
 		key: e.key,
 		domain: e.domain,
@@ -1563,7 +1640,7 @@ function _n(e) {
 		details: e.details
 	};
 }
-function vn(e) {
+function al(e) {
 	let t = /* @__PURE__ */ new Set(), n = [];
 	for (let r of e) {
 		let e = r.cause?.actor, i = e?.entityId ?? e?.name;
@@ -1571,23 +1648,23 @@ function vn(e) {
 	}
 	return n;
 }
-function yn(e) {
-	return e.domain === "script" && !e.isRun && /^was turned (on|off)$/.test(e.verb);
+function ol(e, t) {
+	return e.domain === "script" && !e.isRun && (e.verb === K("was turned on", t) || e.verb === K("was turned off", t));
 }
-function bn(e) {
-	let t = /* @__PURE__ */ new Map();
-	for (let n of e) {
-		let e = n.entityId ?? n.name;
-		t.has(e) || t.set(e, {
-			...n,
-			verb: "ran",
+function sl(e, t) {
+	let n = /* @__PURE__ */ new Map();
+	for (let r of e) {
+		let e = r.entityId ?? r.name;
+		n.has(e) || n.set(e, {
+			...r,
+			verb: K("ran", t),
 			stateValue: void 0,
 			tone: "active"
 		});
 	}
-	return [...t.values()];
+	return [...n.values()];
 }
-function xn(e) {
+function cl(e) {
 	let t = [];
 	for (let n of e) {
 		let e = t[t.length - 1];
@@ -1595,27 +1672,25 @@ function xn(e) {
 	}
 	return t;
 }
-function Sn(e) {
-	let t = e.find((e) => e.cause?.by)?.cause?.by, n = Cn(e);
+function ll(e) {
+	let t = e.find((e) => e.cause?.by)?.cause?.by, n = function(e) {
+		let t = e.find((e) => e.cause?.trigger);
+		return t ? {
+			trigger: t.cause.trigger,
+			triggerEntityId: t.cause.triggerEntityId
+		} : void 0;
+	}(e);
 	return t || n ? {
 		actor: t,
 		...n
 	} : void 0;
 }
-function Cn(e) {
-	let t = e.find((e) => e.cause?.trigger);
-	return t ? {
-		trigger: t.cause.trigger,
-		triggerEntityId: t.cause.triggerEntityId
-	} : void 0;
-}
-function wn(e, t) {
-	let n = e.cause, r = n?.triggerEntityId ?? n?.source?.entityId;
-	return r ? `entity|${r}` : t && n?.trigger ? `text|${n.trigger}` : void 0;
-}
-function Tn(e) {
+function ul(e) {
 	return e.flatMap((e) => {
-		let t = e.some((e) => e.cause?.triggerEntityId ?? e.cause?.source?.entityId), n = (e) => wn(e, !t), r = e.filter((e) => n(e)), i = new Set(r.map((e) => n(e)));
+		let t = e.some((e) => e.cause?.triggerEntityId ?? e.cause?.source?.entityId), n = (e) => function(e, t) {
+			let n = e.cause, r = n?.triggerEntityId ?? n?.source?.entityId;
+			return r ? `entity|${r}` : t && n?.trigger ? `text|${n.trigger}` : void 0;
+		}(e, !t), r = e.filter((e) => n(e)), i = new Set(r.map((e) => n(e)));
 		if (i.size <= 1) return [e];
 		let a = new Map([...i].map((e) => [e, []]));
 		for (let t of e) {
@@ -1632,136 +1707,41 @@ function Tn(e) {
 		return [...a.values()];
 	});
 }
-function En(e, t) {
-	let n = /* @__PURE__ */ new Map();
-	for (let e of t) {
-		let t = e.cause?.actor;
-		if (!t?.entityId || t.kind !== "automation" && t.kind !== "script" || e.effects) continue;
-		let r = t.entityId, i = n.get(r);
-		i ? i.push(e) : n.set(r, [e]);
-	}
-	let r = /* @__PURE__ */ new Set(), i = [], a = t.filter((e) => !e.rich && e.cause?.actor?.kind === "service");
-	for (let [, e] of n) {
-		let n = [...e].sort((e, t) => e.when - t.when), o = [];
-		for (let e of n) {
-			let t = o[o.length - 1];
-			t && e.when - t[t.length - 1].when <= On ? t.push(e) : o.push([e]);
-		}
-		for (let e of Tn(o)) {
-			e.sort((e, t) => e.when - t.when);
-			let n = e.find((e) => e.cause?.source)?.cause?.source, o = e.filter(yn), s = e.filter((e) => !o.includes(e));
-			if (s.length === 0) continue;
-			let c = s.some((e) => e.cause?.by);
-			if (s.length < 2 && n?.cause?.actor?.kind !== "user" && !n?.soft && !c) continue;
-			e.splice(0, e.length, ...s);
-			for (let t of a) !r.has(t) && !e.includes(t) && t.when >= e[0].when - kn && t.when <= e[e.length - 1].when + An && e.push(t);
-			e.sort((e, t) => e.when - t.when);
-			let l = e[0], u = vn(e), d = xn([...e, ...bn(o)].sort((e, t) => e.when - t.when).map(_n)), f;
-			if (n) f = {
-				...n,
-				soft: void 0,
-				key: `group|${n.key}|${l.key}`,
-				effects: d,
-				via: u,
-				count: 1,
-				rich: !0
-			};
-			else {
-				let t = u[0], n = t.kind === "script" ? "script" : "automation";
-				f = {
-					key: `group|${l.key}`,
-					when: l.when,
-					entityId: t.entityId,
-					domain: n,
-					name: t.name,
-					verb: "ran",
-					tone: "active",
-					icon: Ot[n],
-					isPerson: !1,
-					isRun: !1,
-					count: 1,
-					rich: !0,
-					cause: Sn(e),
-					effects: d,
-					accent: G(n, void 0, "on", "active", !0)
-				};
-			}
-			for (let t of [...e, ...o]) r.add(t);
-			if (!n) for (let n of t) yn(n) && n.entityId === f.entityId && n.when >= l.when - jn && n.when <= e[e.length - 1].when + jn && r.add(n);
-			i.push(f);
-		}
-	}
-	return Dn(r.size ? [...t.filter((e) => !r.has(e)), ...i] : t);
-}
-function Dn(e) {
-	let t = e.filter(yn);
-	if (!t.length) return e;
-	let n = t.filter((e) => e.verb === "was turned on"), r = /* @__PURE__ */ new Set();
-	return e.map((e) => {
-		if (!t.includes(e)) return e;
-		let i = e.entityId ?? e.name;
-		return e.verb === "was turned on" ? {
-			...e,
-			verb: "ran",
-			stateValue: void 0,
-			tone: "active"
-		} : (n.some((t) => (t.entityId ?? t.name) === i && t.when <= e.when) && r.add(e), e);
-	}).filter((e) => !r.has(e));
-}
-var On, kn, An, jn, Mn = t((() => {
-	At(), On = 3e4, kn = 5e3, An = 1e4, jn = 3e4;
+var dl, eu, tu, nu, ru = e((() => {
+	lo(), q(), dl = 3e4, eu = 5e3, tu = 1e4, nu = 3e4;
 }));
 // src/format.ts
-function Nn(e) {
+function iu(e) {
 	return e?.locale?.language ?? "en-US";
 }
-function Pn(e) {
+function au(e) {
 	let t = new Date(e);
 	return new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
 }
-function Fn(e) {
+function ou(e) {
 	let t = new Date(e), n = (e) => String(e).padStart(2, "0");
 	return `${t.getFullYear()}-${n(t.getMonth() + 1)}-${n(t.getDate())}`;
 }
-function In(e) {
-	let t = e?.locale?.time_format;
-	return t === "12" ? !0 : t === "24" ? !1 : new Intl.DateTimeFormat(void 0, { hour: "numeric" }).resolvedOptions().hour12 ?? !1;
-}
-function Ln(e, t, n = !1) {
-	let r = In(t);
-	return new Intl.DateTimeFormat(Nn(t), {
+function su(e, t, n = !1) {
+	let r = function(e) {
+		let t = e?.locale?.time_format;
+		return t === "12" ? !0 : t === "24" ? !1 : new Intl.DateTimeFormat(void 0, { hour: "numeric" }).resolvedOptions().hour12 ?? !1;
+	}(t);
+	return new Intl.DateTimeFormat(iu(t), {
 		hour: r ? "numeric" : "2-digit",
 		minute: "2-digit",
 		second: n ? "2-digit" : void 0,
 		hourCycle: r ? "h12" : "h23"
 	}).format(e);
 }
-function Rn(e, t) {
-	return `${new Intl.DateTimeFormat(Nn(t), {
-		weekday: "short",
-		year: "numeric",
-		month: "short",
-		day: "numeric"
-	}).format(e)}, ${Ln(e, t, !0)}`;
+function cu(e) {
+	let t = uu.get(e);
+	return t || (t = new Intl.RelativeTimeFormat(e, { numeric: "auto" }), uu.set(e, t)), t;
 }
-function zn(e) {
-	let t = Hn.get(e);
-	return t || (t = new Intl.RelativeTimeFormat(e, { numeric: "auto" }), Hn.set(e, t)), t;
-}
-function Bn(e, t, n) {
-	let r = Math.max(0, Math.round((t - e) / 1e3)), i = Nn(n);
-	if (r < 45) return K("just now", i);
-	let a = Math.round(r / 60);
-	if (a < 60) return zn(i).format(-a, "minute");
-	let o = Math.round(a / 60);
-	if (o < 24) return zn(i).format(-o, "hour");
-	let s = Math.round(o / 24);
-	return zn(i).format(-s, "day");
-}
-function Vn(e, t, n) {
-	let r = Math.round((Pn(t) - Pn(e)) / 864e5), i = Nn(n);
+function lu(e, t, n) {
+	let r = Math.round((au(t) - au(e)) / 864e5), i = iu(n);
 	if (r === 0 || r === 1) {
-		let e = zn(i).format(-r, "day");
+		let e = cu(i).format(-r, "day");
 		return e.charAt(0).toUpperCase() + e.slice(1);
 	}
 	let a = new Date(e).getFullYear() === new Date(t).getFullYear();
@@ -1772,114 +1752,15 @@ function Vn(e, t, n) {
 		year: a ? void 0 : "numeric"
 	}).format(e);
 }
-var Hn, Un = t((() => {
-	$t(), Hn = /* @__PURE__ */ new Map();
+var uu, du = e((() => {
+	q(), uu = /* @__PURE__ */ new Map();
 }));
-// src/state-message.ts
-function Wn(e, t, n) {
-	if (t) {
-		let e = er[t];
-		if (e) return {
-			verb: K(e[0], n),
-			tone: e[1]
-		};
-		let r = t.replace(/_/g, " ");
-		return {
-			verb: K("reported {text}", n, { text: r }),
-			tone: /(error|fail)/i.test(r) ? "alert" : "active"
-		};
-	}
-	return {
-		verb: K((e ? tr[e] : void 0) ?? "detected an event", n),
-		tone: "active"
-	};
-}
-function Gn(e) {
+function ed(e) {
 	let t = e.replace(/_/g, " ");
 	return t.charAt(0).toUpperCase() + t.slice(1);
 }
-function Kn(e, t, n) {
-	let r = e.states[t];
-	if (r && e.formatEntityState) try {
-		let t = e.formatEntityState({
-			...r,
-			state: n
-		}, n);
-		if (t) return t;
-	} catch {}
-	let i = r?.attributes.unit_of_measurement;
-	return n !== "" && !Number.isNaN(Number(n)) ? i ? `${n} ${i}` : n : Gn(n);
-}
-function qn(e, t) {
-	return Object.values(e.states).find((e) => e.entity_id.startsWith("zone.") && (e.attributes.friendly_name ?? "").toLowerCase() === t.toLowerCase())?.attributes.friendly_name ?? Gn(t);
-}
-function Jn(e, t, n, r, i) {
-	let a = e.locale?.language;
-	if (r === "unavailable") return {
-		verb: K("became unavailable", a),
-		tone: "unavailable"
-	};
-	if (r === "unknown") return {
-		verb: K("became unknown", a),
-		tone: "neutral"
-	};
-	let o = (n ? e.states[n] : void 0)?.attributes.device_class;
-	if (t === "event") return Wn(o, i, a);
-	if (Qn.has(t)) return r === "home" ? {
-		verb: K("arrived home", a),
-		tone: "active"
-	} : r === "not_home" ? {
-		verb: K("left home", a),
-		tone: "inactive"
-	} : {
-		verb: K("arrived at {zone}", a, { zone: qn(e, r) }),
-		tone: "active"
-	};
-	if (t === "binary_sensor" && o && Yn[o]) {
-		let [e, t, n, i] = Yn[o];
-		if (r === "on") return {
-			verb: K(e, a),
-			tone: n ?? "active"
-		};
-		if (r === "off") return {
-			verb: K(t, a),
-			tone: i ?? "inactive"
-		};
-	}
-	let s = Xn[t]?.[r];
-	if (s) return {
-		verb: K(s[0], a),
-		tone: s[1]
-	};
-	if ($n.has(t)) return {
-		verb: K("was pressed", a),
-		tone: "active"
-	};
-	if (t === "scene") return {
-		verb: K("was activated", a),
-		tone: "active"
-	};
-	if (t === "climate" && r === "off") return {
-		verb: K("was turned off", a),
-		tone: "inactive"
-	};
-	if (Zn.has(t) || r === "on" || r === "off") {
-		if (r === "on") return {
-			verb: K("was turned on", a),
-			tone: "active"
-		};
-		if (r === "off") return {
-			verb: K("was turned off", a),
-			tone: "inactive"
-		};
-	}
-	return {
-		verb: K("changed to {value}", a, { value: en(n ? Kn(e, n, r) : Gn(r), 80) }),
-		tone: "neutral"
-	};
-}
-var Yn, Xn, Zn, Qn, $n, er, tr, nr = t((() => {
-	dn(), $t(), Yn = {
+var td, nd, rd, id, ad, od, sd, cd = e((() => {
+	el(), q(), td = {
 		door: ["was opened", "was closed"],
 		garage_door: ["was opened", "was closed"],
 		opening: ["was opened", "was closed"],
@@ -1940,7 +1821,7 @@ var Yn, Xn, Zn, Qn, $n, er, tr, nr = t((() => {
 		vibration: ["detected vibration", "vibration cleared"],
 		running: ["started running", "stopped running"],
 		update: ["has an update available", "is up to date"]
-	}, Xn = {
+	}, nd = {
 		lock: {
 			locked: ["was locked", "active"],
 			unlocked: ["was unlocked", "inactive"],
@@ -2001,7 +1882,7 @@ var Yn, Xn, Zn, Qn, $n, er, tr, nr = t((() => {
 			above_horizon: ["rose", "active"],
 			below_horizon: ["set", "inactive"]
 		}
-	}, Zn = /* @__PURE__ */ new Set([
+	}, rd = /* @__PURE__ */ new Set([
 		"light",
 		"switch",
 		"fan",
@@ -2017,11 +1898,11 @@ var Yn, Xn, Zn, Qn, $n, er, tr, nr = t((() => {
 		"binary_sensor",
 		"calendar",
 		"update"
-	]), Qn = /* @__PURE__ */ new Set(["person", "device_tracker"]), $n = /* @__PURE__ */ new Set([
+	]), id = /* @__PURE__ */ new Set(["person", "device_tracker"]), ad = /* @__PURE__ */ new Set([
 		"button",
 		"input_button",
 		"doorbell"
-	]), er = {
+	]), od = {
 		ring: ["rang", "active"],
 		motion: ["detected motion", "active"],
 		camera_motion: ["detected motion", "active"],
@@ -2036,14 +1917,14 @@ var Yn, Xn, Zn, Qn, $n, er, tr, nr = t((() => {
 		double_press: ["was double-pressed", "active"],
 		triple_press: ["was triple-pressed", "active"],
 		long_press: ["was long-pressed", "active"]
-	}, tr = {
+	}, sd = {
 		doorbell: "rang",
 		motion: "detected motion",
 		button: "was pressed"
 	};
 }));
 // src/timeline.ts
-function q(e) {
+function ld(e) {
 	return [
 		e.when,
 		e.entity_id ?? e.name,
@@ -2051,111 +1932,53 @@ function q(e) {
 		e.context_id
 	].map((e) => e ?? "").join("|");
 }
-function J(e, [t, n], r) {
+function ud(e, [t, n], r) {
 	let i = typeof e == "number" ? e : Number(e);
 	return Number.isFinite(i) ? Math.min(n, Math.max(t, Math.round(i))) : r;
 }
-function rr(e) {
-	return J(e.hours_to_show, X.hours, Y.hours_to_show);
+function dd(e) {
+	return ud(e.hours_to_show, X.hours, Y.hours_to_show);
 }
-function ir(e) {
-	return J(e.max_entries, X.entries, Y.max_entries);
-}
-function ar(e) {
-	return J(e.group_window_minutes, X.groupWindow, Y.group_window_minutes);
-}
-function or(e) {
-	return J(e.chatty_min_events, X.chattyMinEvents, Y.chatty_min_events);
-}
-function sr(e) {
-	return J(e.chatty_gap_minutes, X.chattyGap, Y.chatty_gap_minutes);
-}
-function cr(e) {
+function ef(e) {
 	return e.domain ?? e.entity_id?.split(".")[0] ?? "homeassistant";
 }
-function lr(e, t, n, r, i = !1, a = !1) {
-	let o = cr(e);
+function tf(e, t, n, r, i = !1, a = !1) {
+	let o = ef(e);
 	if (!i && r && e.entity_id && !(t.show_diagnostic ?? Y.show_diagnostic)) {
-		let n = r.entities?.[e.entity_id], i = U(t, r).has(e.entity_id);
+		let n = r.entities?.[e.entity_id], i = W(t, r).has(e.entity_id);
 		if (n && (n.entity_category || n.hidden) && !i) return !1;
 	}
-	return !(n && (!e.entity_id || !n.has(e.entity_id)) || e.entity_id && t.exclude_entities?.includes(e.entity_id) || t.include_domains?.length && !t.include_domains.includes(o) || t.exclude_domains?.includes(o) || e.entity_id && tt(t, r, e.entity_id) || !i && (t.activity ?? Y.activity) === "meaningful" && !it(e, t, r) || (t.hide_unavailable ?? Y.hide_unavailable) && !a && wr.has(e.state ?? ""));
+	return !(n && (!e.entity_id || !n.has(e.entity_id)) || e.entity_id && t.exclude_entities?.includes(e.entity_id) || t.include_domains?.length && !t.include_domains.includes(o) || t.exclude_domains?.includes(o) || e.entity_id && function(e, t, n) {
+		if (!e.hide_devices?.length) return !1;
+		let r = t?.entities?.[n]?.device_id;
+		return !r || !e.hide_devices.includes(r) ? !1 : !W(e, t).has(n);
+	}(t, r, e.entity_id) || !i && (t.activity ?? Y.activity) === "meaningful" && !function(e, t, n) {
+		let r = e.domain ?? e.entity_id?.split(".")[0] ?? "homeassistant";
+		if (e.entity_id && W(t, n).has(e.entity_id) || t.also_show_domains?.includes(r) || t.include_domains?.length || oi(e)) return !0;
+		if (li.has(r)) return !!e.context_user_id;
+		if (r === "binary_sensor") {
+			let t = e.entity_id && n?.states[e.entity_id]?.attributes.device_class;
+			return t ? ui.has(t) : si(e);
+		}
+		return ci.has(r);
+	}(e, t, r) || (t.hide_unavailable ?? Y.hide_unavailable) && !a && uf.has(e.state ?? ""));
 }
-function ur(e) {
+function nf(e) {
 	return !!(e.context_user_id || e.context_service || e.context_event_type);
 }
-function dr(e) {
-	let t = /* @__PURE__ */ new Map();
-	for (let n of e) {
-		if (!n.entity_id || n.state === void 0 || n.message !== void 0) continue;
-		let e = t.get(n.entity_id);
-		e ? e.push(n) : t.set(n.entity_id, [n]);
-	}
-	let n = /* @__PURE__ */ new Set();
-	for (let e of t.values()) {
-		e.sort((e, t) => e.when - t.when);
-		let t, r = !1;
-		for (let i of e) wr.has(i.state) ? r = !0 : (r && t === i.state && !ur(i) && n.add(q(i)), t = i.state, r = !1);
-	}
-	return n;
-}
-function fr(e, t, n) {
-	let r = cr(t), i = t.entity_id ? e.states[t.entity_id] : void 0, a = t.name ?? i?.attributes.friendly_name ?? t.entity_id ?? "Home Assistant", o, s = "neutral", c = St(e, t);
-	if (t.state !== void 0 && t.message === void 0) ({verb: o, tone: s} = Jn(e, r, t.entity_id, t.state, t.attributes?.event_type));
-	else {
-		let n = t.message ?? "did something";
-		if (n.match(/^triggered(?: by (.+))?$/)) {
-			o = "was triggered", s = "active";
-			let r = Ct(e, t);
-			if (r) {
-				let e = t.source ?? n.replace(/^triggered by /, "");
-				c = {
-					...c,
-					trigger: r,
-					triggerEntityId: gt(e)
-				};
-			}
-		} else o = n, s = /(error|fail)/i.test(n) ? "alert" : "neutral";
-	}
-	let l = c?.actor;
-	l && !l.icon && (l.icon = Ot[l.kind]);
-	let u = r === "person", d = u ? i?.attributes.entity_picture : void 0, f = n.state_color ?? Y.state_color;
-	return {
-		key: q(t),
-		when: t.when * 1e3,
-		entityId: t.entity_id,
-		domain: r,
-		name: a,
-		verb: o,
-		tone: s,
-		icon: Et(r, t.icon),
-		stateValue: t.state,
-		picture: d,
-		isPerson: u,
-		isRun: nt(t),
-		cause: c,
-		count: 1,
-		accent: G(r, i?.attributes.device_class, t.state, s, f)
-	};
-}
-function pr(e) {
+function rf(e) {
 	let t = e.cause;
 	return `${t?.actor?.kind ?? ""}:${t?.actor?.name ?? ""}:${t?.trigger ?? ""}`;
 }
-function mr(e, t) {
-	if (!t || !e.entity_id || !t.vacuums.has(e.entity_id)) return !1;
-	let n = Kt[e.state ?? ""];
-	return n ? t.items.some((t) => t.entityId === e.entity_id && t.phase === n && Math.abs(t.when - e.when * 1e3) <= 6e5) : !1;
-}
-function hr(e, t = !0, n = /* @__PURE__ */ new Set()) {
+function af(e, t = !0, n = /* @__PURE__ */ new Set()) {
 	let r = /* @__PURE__ */ new Set();
 	for (let i of e) {
 		let a = i.cause?.actor;
 		if (!a?.entityId || a.kind !== "automation" && a.kind !== "script") continue;
-		for (let o of e) t && o.isRun && !(o.entityId && n.has(o.entityId)) && o.entityId === a.entityId && Math.abs(o.when - i.when) <= xr && r.add(o);
+		for (let o of e) t && o.isRun && !(o.entityId && n.has(o.entityId)) && o.entityId === a.entityId && Math.abs(o.when - i.when) <= sf && r.add(o);
 		let o = i.cause?.triggerEntityId;
 		if (!o) continue;
-		let s = e.find((e) => e !== i && !e.isRun && e.entityId === o && e.when <= i.when + 5e3 && i.when - e.when <= xr);
+		let s = e.find((e) => e !== i && !e.isRun && e.entityId === o && e.when <= i.when + 5e3 && i.when - e.when <= sf);
 		s && (r.add(s), i.cause = {
 			...i.cause,
 			trigger: `${s.name} ${s.verb}`,
@@ -2164,106 +1987,16 @@ function hr(e, t = !0, n = /* @__PURE__ */ new Set()) {
 	}
 	return e.filter((e) => !r.has(e));
 }
-function gr(e, t, n) {
-	return W(n) ? cn(e, t, U(n, e)) : t;
-}
-function _r(e, t) {
+function of(e, t) {
 	if (e.domain === "light") return 4;
 	if (e.domain === "binary_sensor") {
 		let n = e.entityId && t.states[e.entityId]?.attributes.device_class;
-		if (n && Tr.has(n)) return 4;
+		if (n && df.has(n)) return 4;
 	}
 	return 2;
 }
-function vr(e, t, n) {
-	if (!(n.group_device_actions ?? Y.group_device_actions)) return t;
-	let r = ar(n) * 6e4, i = U(n, e);
-	function a(t) {
-		if (t.rich || !t.entityId || i.has(t.entityId)) return;
-		let n = e.entities?.[t.entityId];
-		if (n) return n.device_id ? `device|${n.device_id}` : n.device_id === null ? `entity|${t.entityId}` : void 0;
-	}
-	let o = /* @__PURE__ */ new Map(), s = [];
-	for (let e of t) {
-		let t = a(e);
-		if (!t) continue;
-		let n = o.get(t);
-		if (n && n.oldest - e.when <= r) n.members.push(e), n.oldest = e.when;
-		else {
-			let n = {
-				members: [e],
-				oldest: e.when
-			};
-			o.set(t, n), s.push(n);
-		}
-	}
-	let c = /* @__PURE__ */ new Map();
-	for (let { members: t } of s) {
-		let n = Math.max(...t.map((t) => _r(t, e)));
-		if (t.length < n) continue;
-		let [r, ...i] = t;
-		c.set(r, {
-			...r,
-			key: `devgroup|${r.key}`,
-			group: [...i].reverse(),
-			groupCount: t.length
-		});
-		for (let e of i) c.set(e, null);
-	}
-	return c.size === 0 ? t : t.flatMap((e) => {
-		if (!c.has(e)) return [e];
-		let t = c.get(e);
-		return t ? [t] : [];
-	});
-}
-function yr(e, t, n, r, i, a, o) {
-	let s = r - rr(n) * 36e5, c = ir(n), l = n.collapse_repeats ?? Y.collapse_repeats, u = e.locale?.language, d = (a?.items ?? []).filter((e) => e.when >= s && e.when <= r + Cr), f = a ? {
-		items: d,
-		vacuums: a.vacuums
-	} : void 0, p = [...t], m = p.filter((e) => e.domain === "homeassistant" && e.message === "started").map((e) => e.when), h = U(n, e), ee = n.hide_unavailable ?? Y.hide_unavailable ? dr(p) : /* @__PURE__ */ new Set(), g = /* @__PURE__ */ new Map();
-	for (let e of p) {
-		let t = gt(nt(e) ? e.source ?? e.message?.replace(/^triggered by /, "") : e.context_event_type === "automation_triggered" || e.context_event_type === "script_started" ? e.context_source ?? e.context_message?.replace(/^triggered by /, "") : void 0);
-		t && g.set(t, [...g.get(t) ?? [], e.when]);
-	}
-	let te = (e) => !!e.entity_id && (g.get(e.entity_id) ?? []).some((t) => e.when <= t + 5 && t - e.when <= 60), _ = /* @__PURE__ */ new Set(), ne = (e) => (n.activity ?? Y.activity) === "meaningful" ? e.domain === "homeassistant" ? e.message === "stopped" && m.some((t) => t >= e.when && t - e.when <= 900) : rt(e) || te(e) || e.entity_id && h.has(e.entity_id) || ct.has(e.domain ?? e.entity_id?.split(".")[0] ?? "") ? !1 : m.some((t) => e.when >= t - 30 && e.when <= t + 180) : !1, v = /* @__PURE__ */ new Set(), y = /* @__PURE__ */ new Map();
-	for (let e of p) {
-		if (cr(e) !== "event" || !e.entity_id || e.state === void 0 || e.state === "unavailable" || e.state === "unknown") continue;
-		let t = `${e.entity_id}|${e.state}`, n = y.get(t);
-		n ? e.when < n.when ? (v.add(n), y.set(t, e)) : v.add(e) : y.set(t, e);
-	}
-	let b = p.filter((e) => !v.has(e)).filter((e) => {
-		let t = e.when * 1e3;
-		return t >= s && t <= r + Cr;
-	}).filter((t) => lr(t, n, i, e) ? !0 : W(n) && te(t) && lr(t, n, i, e, !0) ? (_.add(q(t)), !0) : !1).filter((e) => !ee.has(q(e))).filter((e) => !ne(e)).filter((e) => !mr(e, f)).sort((e, t) => t.when - e.when), x = n.automation_runs ?? Y.automation_runs, S = sn(nn(gr(e, dt(e, hr(Nt(e, [...b.map((t) => {
-		let r = fr(e, t, n);
-		return _.has(r.key) && (r.soft = !0), r;
-	}), ...d], x, n.state_color ?? Y.state_color, n.show_actions === !1 ? void 0 : o, h).sort((e, t) => t.when - e.when), x !== "all", h).filter((e) => !e.soft), n), n), n.chatty ?? Y.chatty, h, u, sr(n), or(n)), u), re = mn((W(n) ? En(e, S) : S).sort((e, t) => t.when - e.when), n), C = [], w = 0;
-	for (let e of re) {
-		let t = C[C.length - 1];
-		if (l && t && !e.rich && !t.rich && e.entityId && t.entityId === e.entityId && t.verb === e.verb && pr(t) === pr(e) && w - e.when <= Sr) t.count += 1, w = e.when;
-		else if (C.push(e), w = e.when, C.length > c) break;
-	}
-	let ie = vr(e, C, n).slice(0, c);
-	(n.order ?? Y.order) === "oldest_first" && ie.reverse();
-	let T = [];
-	for (let t of ie) {
-		let n = Fn(t.when), i = T[T.length - 1];
-		i && i.key === n || (i = {
-			key: n,
-			label: Vn(t.when, r, e),
-			items: []
-		}, T.push(i)), i.items.push(t);
-	}
-	return T;
-}
-function br(e) {
-	let t = e.text ?? `${e.name} ${e.verb}`;
-	e.count > 1 && (t += ` ${e.count} times`);
-	let n = e.cause;
-	return n?.actor && (t += ` by ${n.actor.name}`), n?.trigger && (t += `, triggered by ${n.trigger}`), e.details?.length && (t += ` (${e.details.join(", ")})`), e.effects?.length && (t += `. ${e.effects.map((e) => `${e.name} ${e.verb}`).join(". ")}`), t;
-}
-var Y, X, xr, Sr, Cr, wr, Tr, Er = t((() => {
-	Tt(), At(), Ft(), Yt(), ut(), dn(), gn(), Mn(), pt(), Un(), nr(), Y = {
+var Y, X, sf, cf, lf, uf, df, ep = e((() => {
+	ao(), lo(), ns(), rc(), ta(), el(), rl(), ru(), q(), ra(), du(), cd(), Y = {
 		hours_to_show: 24,
 		max_entries: 50,
 		order: "newest_first",
@@ -2292,75 +2025,30 @@ var Y, X, xr, Sr, Cr, wr, Tr, Er = t((() => {
 		groupWindow: [1, 60],
 		chattyMinEvents: [2, 100],
 		chattyGap: [1, 180]
-	}, xr = 6e4, Sr = 6e5, Cr = 3e5, wr = /* @__PURE__ */ new Set(["unavailable", "unknown"]), Tr = /* @__PURE__ */ new Set([
+	}, sf = 6e4, cf = 6e5, lf = 3e5, uf = /* @__PURE__ */ new Set(["unavailable", "unknown"]), df = /* @__PURE__ */ new Set([
 		"motion",
 		"occupancy",
 		"presence",
 		"moving"
 	]);
 }));
-pt(), Er();
-var Dr = 3e3;
-function Or(e, t, n, r, i, a) {
-	for (let o of e) {
-		let e = q(o);
-		lr(o, t, n, r, !1, !0) ? (a.delete(e), i.set(e, o)) : W(t) && !i.has(e) && lr(o, t, n, r, !0, !0) && a.set(e, o);
-	}
-	a.size > 500 && kr(a, 500);
-}
-function kr(e, t) {
+ra(), ep();
+var tp = 3e3;
+function np(e, t) {
 	if (e.size <= t) return;
 	let n = new Set([...e.entries()].sort((e, t) => t[1].when - e[1].when).slice(0, t).map(([e]) => e));
 	for (let t of [...e.keys()]) n.has(t) || e.delete(t);
 }
-// src/logbook.ts
-function Ar(e, t, n, r) {
-	let i = {
-		type: "logbook/event_stream",
-		start_time: n.toISOString()
-	};
-	return r && r.length > 0 && (i.entity_ids = r), e.connection.subscribeMessage((e) => t(e.events ?? []), i);
-}
 // src/trace.ts
-dn();
-var jr = 200;
-function Mr(e) {
+el();
+var rp = 200;
+function ip(e) {
 	return typeof e == "string" ? e.split(",").map((e) => e.trim()) : Array.isArray(e) ? e.filter((e) => typeof e == "string") : [];
 }
-function Nr(e) {
-	return typeof e == "string" && e.trim() ? en(e.trim(), jr) : void 0;
+function ap(e) {
+	return typeof e == "string" && e.trim() ? ic(e.trim(), rp) : void 0;
 }
-function Pr(e) {
-	let t = [];
-	for (let [n, r] of Object.entries(e.trace ?? {})) if (n.startsWith("action/") || n.startsWith("sequence/")) for (let e of r) {
-		let n = e.result?.params;
-		if (!n?.domain || !n.service) continue;
-		let r = n.service_data ?? {}, i = Nr(r.message);
-		if (!i) continue;
-		let a = `${n.domain}.${n.service}`;
-		if (n.domain === "tts") {
-			let e = [
-				...Mr(r.media_player_entity_id),
-				...Mr(r.entity_id),
-				...Mr(n.target?.entity_id)
-			].filter((e) => e.startsWith("media_player."));
-			t.push({
-				kind: "say",
-				text: i,
-				speakers: [...new Set(e)],
-				service: a
-			});
-		} else (n.domain === "notify" || n.domain === "persistent_notification") && t.push({
-			kind: "notify",
-			text: i,
-			title: Nr(r.title),
-			speakers: [],
-			service: a
-		});
-	}
-	return t;
-}
-function Fr(e, t, n, r = 5e3) {
+function op(e, t, n, r = 5e3) {
 	let i, a = 1e400;
 	for (let o of e) {
 		let e = Date.parse(o.timestamp.start);
@@ -2370,7 +2058,7 @@ function Fr(e, t, n, r = 5e3) {
 	}
 	return i;
 }
-var Ir = 45e3, Lr = 6e4, Rr = class {
+var sp = 45e3, cp = 6e4, lp = class {
 	constructor(e) {
 		this.hass = e, this.lists = /* @__PURE__ */ new Map(), this.details = /* @__PURE__ */ new Map(), this.tried = /* @__PURE__ */ new Map(), this.inflight = /* @__PURE__ */ new Map();
 	}
@@ -2392,23 +2080,23 @@ var Ir = 45e3, Lr = 6e4, Rr = class {
 		}
 	}
 	lookup(e, t, n) {
-		let r = this.item(e), i = r && this.lists.get(`${r.domain}|${r.itemId}`), a = i && Fr(i.runs, t, n);
+		let r = this.item(e), i = r && this.lists.get(`${r.domain}|${r.itemId}`), a = i && op(i.runs, t, n);
 		return r && a ? this.details.get(`${r.domain}|${r.itemId}|${a.run_id}`) : void 0;
 	}
 	ensure(e, t, n) {
 		let r = this.item(e);
 		if (!r) return;
-		let i = `${r.domain}|${r.itemId}`, a = this.lists.get(i), o = a && Fr(a.runs, t, n);
+		let i = `${r.domain}|${r.itemId}`, a = this.lists.get(i), o = a && op(a.runs, t, n);
 		if (o && this.details.has(`${i}|${o.run_id}`)) return;
 		let s = `${i}|${o?.run_id ?? Math.floor(t / 6e4)}`, c = this.tried.get(s);
-		if (c && Date.now() - c < Lr) return;
+		if (c && Date.now() - c < cp) return;
 		let l = this.inflight.get(s);
 		if (l) return l;
 		let u = (async () => {
 			this.tried.set(s, Date.now());
 			try {
 				let e = this.lists.get(i);
-				if (!e || Date.now() - e.at > Ir) {
+				if (!e || Date.now() - e.at > sp) {
 					let t = await this.hass.callWS({
 						type: "trace/list",
 						domain: r.domain,
@@ -2419,7 +2107,7 @@ var Ir = 45e3, Lr = 6e4, Rr = class {
 						runs: Array.isArray(t) ? t : []
 					}, this.lists.set(i, e);
 				}
-				let a = Fr(e.runs, t, n);
+				let a = op(e.runs, t, n);
 				if (a && !this.details.has(`${i}|${a.run_id}`)) {
 					let e = await this.hass.callWS({
 						type: "trace/get",
@@ -2435,7 +2123,9 @@ var Ir = 45e3, Lr = 6e4, Rr = class {
 		})();
 		return this.inflight.set(s, u), u;
 	}
-}, zr = l`
+}, 
+// src/styles.ts
+up = l`
   :host {
     display: block;
     height: 100%;
@@ -2856,15 +2546,16 @@ var Ir = 45e3, Lr = 6e4, Rr = class {
     }
   }
 `;
-// \0@oxc-project+runtime@0.160.0/helpers/esm/decorate.js
+// \0@oxc-project+runtime@0.164.0/helpers/esm/decorate.js
 function Z(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
-var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr, Gr, Kr, qr, Jr, Yr, Q, Xr = t((() => {
-	Ne(), Er(), Hr = [
+// src/editor.ts
+var dp = /* @__PURE__ */ t({ WhatHappenedCardEditor: () => Q }), em, tm, nm, rm, im, am, om, sm, cm, Q, lm = e((() => {
+	un(), ep(), tm = [
 		"alarm_control_panel",
 		"automation",
 		"binary_sensor",
@@ -2889,7 +2580,7 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 	].map((e) => ({
 		value: e,
 		label: e
-	})), Ur = {
+	})), nm = {
 		title: "Title",
 		show_day_headers: "Show day headings (Today, Yesterday)",
 		hours_to_show: "Time window",
@@ -2923,7 +2614,7 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 		collapse_repeats: "Merge rapid repeats of the same event",
 		group_device_actions: "Group a device's different actions together",
 		group_window_minutes: "Grouping window"
-	}, Wr = {
+	}, rm = {
 		colors: "Pick a domain (light, input_boolean, …) or a single entity and the color of its icons. An entity beats its domain.",
 		title: "Leave empty to show no title.",
 		also_show_entities: "Shown even when the default view would hide them (helpers, buttons, diagnostic entities, restart noise, very frequent entities). Pick an automation or script to always list its runs. Also the way to keep one entity of a hidden device visible.",
@@ -2942,7 +2633,7 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 		max_height: "Pixels. Only needed in Masonry and Panel views. In Sections views, resize the card with its handles.",
 		group_device_actions: "A chatty device (a laptop, a presence sensor with many sub-sensors) gets one expandable entry instead of one row per sensor.",
 		group_window_minutes: "How close together, in minutes, actions of one device have to be."
-	}, Gr = [
+	}, im = [
 		{
 			name: "title",
 			selector: { text: {} }
@@ -2986,7 +2677,7 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 				}]
 			} }
 		}
-	], Kr = [
+	], am = [
 		{
 			name: "target",
 			selector: { target: {} }
@@ -3013,7 +2704,7 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 				multiple: !0,
 				custom_value: !0,
 				mode: "dropdown",
-				options: Hr
+				options: tm
 			} }
 		},
 		{
@@ -3022,7 +2713,7 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 				multiple: !0,
 				custom_value: !0,
 				mode: "dropdown",
-				options: Hr
+				options: tm
 			} }
 		},
 		{
@@ -3031,10 +2722,10 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 				multiple: !0,
 				custom_value: !0,
 				mode: "dropdown",
-				options: Hr
+				options: tm
 			} }
 		}
-	], qr = [
+	], om = [
 		{
 			name: "colors",
 			selector: { object: {
@@ -3113,7 +2804,7 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 				unit_of_measurement: "px"
 			} }
 		}
-	], Jr = [
+	], sm = [
 		{
 			name: "activity",
 			selector: { select: {
@@ -3223,28 +2914,28 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 				unit_of_measurement: "min"
 			} }
 		}
-	], Yr = [
+	], cm = [
 		{
 			id: "source",
 			header: "What to include",
 			icon: "mdi:filter-variant",
-			schema: Kr
+			schema: am
 		},
 		{
 			id: "display",
 			header: "Appearance",
 			icon: "mdi:palette-outline",
-			schema: qr
+			schema: om
 		},
 		{
 			id: "rules",
 			header: "Rules",
 			icon: "mdi:tune-variant",
-			schema: Jr
+			schema: sm
 		}
-	], Q = (Vr = class extends z {
+	], Q = (em = class extends z {
 		constructor(...e) {
-			super(...e), this._computeLabel = (e) => Ur[e.name] ?? e.name, this._computeHelper = (e) => Wr[e.name];
+			super(...e), this._computeLabel = (e) => nm[e.name] ?? e.name, this._computeHelper = (e) => rm[e.name];
 		}
 		setConfig(e) {
 			this._config = e;
@@ -3286,18 +2977,18 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
 		}
 		_renderDeviceExceptions() {
 			let e = this._config?.hide_devices;
-			if (!e?.length || !this.hass) return F;
+			if (!e?.length || !this.hass) return L;
 			let t = new Set(this._config?.also_show_entities ?? []);
-			return N`
+			return F`
       <div class="device-exceptions">
         ${e.map((e) => {
 				let n = this._deviceEntities(e);
-				if (!n.length) return F;
+				if (!n.length) return L;
 				let r = this.hass?.devices?.[e]?.name ?? e;
-				return N`
+				return F`
             <p class="device-exceptions-title">${r}: keep visible</p>
             <ul class="device-exceptions-list">
-              ${n.map((e) => N`
+              ${n.map((e) => F`
                   <li>
                     <label>
                       <input
@@ -3316,7 +3007,7 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
     `;
 		}
 		_form(e) {
-			return N`<ha-form
+			return F`<ha-form
       .hass=${this.hass}
       .data=${this._data()}
       .schema=${e}
@@ -3326,20 +3017,20 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
     ></ha-form>`;
 		}
 		render() {
-			return !this.hass || !this._config ? F : N`
-      ${this._form(Gr)}
-      ${Yr.map((e) => N`
+			return !this.hass || !this._config ? L : F`
+      ${this._form(im)}
+      ${cm.map((e) => F`
           <ha-expansion-panel outlined .header=${e.header} .expanded=${e.id === "source"}>
             <ha-icon slot="leading-icon" .icon=${e.icon}></ha-icon>
             <div class="panel-content">
               ${this._form(e.schema)}
-              ${e.id === "source" ? this._renderDeviceExceptions() : F}
+              ${e.id === "source" ? this._renderDeviceExceptions() : L}
             </div>
           </ha-expansion-panel>
         `)}
     `;
 		}
-	}, Vr.styles = l`
+	}, em.styles = l`
     :host {
       display: flex;
       flex-direction: column;
@@ -3378,21 +3069,50 @@ var Br = /* @__PURE__ */ n({ WhatHappenedCardEditor: () => Q }), Vr, Hr, Ur, Wr,
       padding: 2px 0;
       font-size: 0.9em;
     }
-  `, Vr), Z([Ie({ attribute: !1 })], Q.prototype, "hass", void 0), Z([B()], Q.prototype, "_config", void 0), Q = Z([Pe("what-happened-card-editor")], Q);
+  `, em), Z([tr({ attribute: !1 })], Q.prototype, "hass", void 0), Z([B()], Q.prototype, "_config", void 0), Q = Z([dn("what-happened-card-editor")], Q);
 }));
-Ne(), Ke(), Un(), $t(), Yt(), Er();
-var Zr, Qr = 6e4, $ = (Zr = class extends z {
+un(), n(), du(), q(), rc(), ep();
+var um, dm = 6e4, $ = (um = class extends z {
 	constructor(...e) {
 		super(...e), this._groups = [], this._loading = !0, this._now = Date.now(), this._expandedGroups = /* @__PURE__ */ new Set(), this._entries = /* @__PURE__ */ new Map(), this._soft = /* @__PURE__ */ new Map(), this._subToken = 0, this._vacuums = /* @__PURE__ */ new Map(), this._vacUnsubs = [], this._vacToken = 0, this._traceBudget = 0, this._registryRefs = [], this._resolveRun = (e) => {
 			let t = this._hass;
 			if (!t || !e.entityId) return;
-			let n = this._traces ??= new Rr(t), r = n.lookup(e.entityId, e.when, 15e3);
-			if (r) return Pr(r);
+			let n = this._traces ??= new lp(t), r = n.lookup(e.entityId, e.when, 15e3);
+			if (r) return function(e) {
+				let t = [];
+				for (let [n, r] of Object.entries(e.trace ?? {})) if (n.startsWith("action/") || n.startsWith("sequence/")) for (let e of r) {
+					let n = e.result?.params;
+					if (!n?.domain || !n.service) continue;
+					let r = n.service_data ?? {}, i = ap(r.message);
+					if (!i) continue;
+					let a = `${n.domain}.${n.service}`;
+					if (n.domain === "tts") {
+						let e = [
+							...ip(r.media_player_entity_id),
+							...ip(r.entity_id),
+							...ip(n.target?.entity_id)
+						].filter((e) => e.startsWith("media_player."));
+						t.push({
+							kind: "say",
+							text: i,
+							speakers: [...new Set(e)],
+							service: a
+						});
+					} else (n.domain === "notify" || n.domain === "persistent_notification") && t.push({
+						kind: "notify",
+						text: i,
+						title: ap(r.title),
+						speakers: [],
+						service: a
+					});
+				}
+				return t;
+			}(r);
 			this._traceBudget-- > 0 && n.ensure(e.entityId, e.when, 15e3)?.then(() => this._scheduleRecompute());
 		};
 	}
 	static async getConfigElement() {
-		return await Promise.resolve().then(() => (Xr(), Br)), document.createElement("what-happened-card-editor");
+		return await Promise.resolve().then(() => (lm(), dp)), document.createElement("what-happened-card-editor");
 	}
 	static getStubConfig() {
 		return {
@@ -3436,7 +3156,7 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 	connectedCallback() {
 		super.connectedCallback(), this._tick = window.setInterval(() => {
 			this._now = Date.now(), this._refreshHistories(), this._recompute();
-		}, Qr), this._hass && this._config && (this._subKey = void 0, this._vacKey = void 0, this._ensureSubscription(), this._scheduleRecompute());
+		}, dm), this._hass && this._config && (this._subKey = void 0, this._vacKey = void 0, this._ensureSubscription(), this._scheduleRecompute());
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), window.clearInterval(this._tick), window.clearTimeout(this._recomputeTimer), this._unsubscribe(), this._unsubscribeVacuums(), this._subKey = void 0, this._vacKey = void 0;
@@ -3458,7 +3178,11 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 	_ensureVacuums() {
 		let e = this._hass, t = this._config;
 		if (!e || !t || !this.isConnected) return;
-		let n = t.vacuum_details === !1 ? [] : It(e).filter((e) => this._vacuumVisible(e, t)), r = JSON.stringify([...n].sort());
+		let n = t.vacuum_details === !1 ? [] : (
+		// src/vacuum.ts
+		function(e) {
+			return Object.values(e.entities ?? {}).filter((e) => e.platform === "tapo_rv30" && e.entity_id.startsWith("vacuum.")).map((e) => e.entity_id);
+		})(e).filter((e) => this._vacuumVisible(e, t)), r = JSON.stringify([...n].sort());
 		if (r === this._vacKey) return;
 		this._vacKey = r, this._unsubscribeVacuums(), this._vacuums.clear();
 		let i = this._vacToken;
@@ -3493,29 +3217,43 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 		for (let e of this._vacuums.values()) this._refreshHistory(e);
 	}
 	_ensureLogbook() {
-		let e = this._hass, t = this._config;
-		if (!e || !t || !this.isConnected) return;
-		let n;
-		$e(t.target) && (n = et(e, t.target));
-		let r = rr(t), i = JSON.stringify([r, n ? [...n].sort() : null]);
-		if (i === this._subKey) {
-			this._allowed = n;
+		var e;
+		let t = this._hass, n = this._config, r;
+		if (!t || !n || !this.isConnected) return;
+		(e = n.target) && Object.values(e).some((e) => U(e).length > 0) && (r = ai(t, n.target));
+		let i = dd(n), a = JSON.stringify([i, r ? [...r].sort() : null]);
+		if (a === this._subKey) {
+			this._allowed = r;
 			return;
 		}
-		if (this._subKey = i, this._allowed = n, this._unsubscribe(), this._entries.clear(), this._soft.clear(), this._error = void 0, n && n.size === 0) {
+		if (this._subKey = a, this._allowed = r, this._unsubscribe(), this._entries.clear(), this._soft.clear(), this._error = void 0, r && r.size === 0) {
 			this._loading = !1;
 			return;
 		}
 		this._loading = !0;
-		let a = this._subToken;
-		Ar(e, (e) => {
-			if (a !== this._subToken) return;
+		let o = this._subToken;
+		(
+		// src/logbook.ts
+		function(e, t, n, r) {
+			let i = {
+				type: "logbook/event_stream",
+				start_time: n.toISOString()
+			};
+			return r && r.length > 0 && (i.entity_ids = r), e.connection.subscribeMessage((e) => t(e.events ?? []), i);
+		})(t, (e) => {
+			if (o !== this._subToken) return;
 			let t = this._config;
-			t && Or(e, t, this._allowed, this._hass, this._entries, this._soft), kr(this._entries, Dr), this._loading = !1, this._scheduleRecompute();
-		}, /* @__PURE__ */ new Date(Date.now() - r * 36e5), n ? [...n] : void 0).then((e) => {
-			a === this._subToken ? this._unsub = e : e();
+			t && function(e, t, n, r, i, a) {
+				for (let o of e) {
+					let e = ld(o);
+					tf(o, t, n, r, !1, !0) ? (a.delete(e), i.set(e, o)) : G(t) && !i.has(e) && tf(o, t, n, r, !0, !0) && a.set(e, o);
+				}
+				a.size > 500 && np(a, 500);
+			}(e, t, this._allowed, this._hass, this._entries, this._soft), np(this._entries, tp), this._loading = !1, this._scheduleRecompute();
+		}, /* @__PURE__ */ new Date(Date.now() - i * 36e5), r ? [...r] : void 0).then((e) => {
+			o === this._subToken ? this._unsub = e : e();
 		}).catch((e) => {
-			a === this._subToken && (this._loading = !1, this._error = e instanceof Error ? e.message : "Could not load the logbook");
+			o === this._subToken && (this._loading = !1, this._error = e instanceof Error ? e.message : "Could not load the logbook");
 		});
 	}
 	_scheduleRecompute() {
@@ -3524,12 +3262,467 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 	_recompute() {
 		if (!this._hass || !this._config) return;
 		this._now = Date.now(), this._traceBudget = 40;
-		let e = yr(this._hass, [...this._entries.values(), ...this._soft.values()], this._config, this._now, this._allowed, this._extraItems(), this._resolveRun);
+		let e = function(e, t, n, r, i, a, o) {
+			let s = r - dd(n) * 36e5, c = function(e) {
+				return ud(e.max_entries, X.entries, Y.max_entries);
+			}(n), l = n.collapse_repeats ?? Y.collapse_repeats, u = e.locale?.language, d = (a?.items ?? []).filter((e) => e.when >= s && e.when <= r + lf), f = a ? {
+				items: d,
+				vacuums: a.vacuums
+			} : void 0, p = [...t], m = p.filter((e) => e.domain === "homeassistant" && e.message === "started").map((e) => e.when), h = W(n, e), ee = n.hide_unavailable ?? Y.hide_unavailable ? function(e) {
+				let t = /* @__PURE__ */ new Map();
+				for (let n of e) {
+					if (!n.entity_id || n.state === void 0 || n.message !== void 0) continue;
+					let e = t.get(n.entity_id);
+					e ? e.push(n) : t.set(n.entity_id, [n]);
+				}
+				let n = /* @__PURE__ */ new Set();
+				for (let e of t.values()) {
+					e.sort((e, t) => e.when - t.when);
+					let t, r = !1;
+					for (let i of e) uf.has(i.state) ? r = !0 : (r && t === i.state && !nf(i) && n.add(ld(i)), t = i.state, r = !1);
+				}
+				return n;
+			}(p) : /* @__PURE__ */ new Set(), g = /* @__PURE__ */ new Map();
+			for (let e of p) {
+				let t = to(oi(e) ? e.source ?? e.message?.replace(/^triggered by /, "") : e.context_event_type === "automation_triggered" || e.context_event_type === "script_started" ? e.context_source ?? e.context_message?.replace(/^triggered by /, "") : void 0);
+				t && g.set(t, [...g.get(t) ?? [], e.when]);
+			}
+			let te = (e) => !!e.entity_id && (g.get(e.entity_id) ?? []).some((t) => e.when <= t + 5 && t - e.when <= 60), _ = /* @__PURE__ */ new Set(), v = /* @__PURE__ */ new Set(), y = /* @__PURE__ */ new Map();
+			for (let e of p) {
+				if (ef(e) !== "event" || !e.entity_id || e.state === void 0 || e.state === "unavailable" || e.state === "unknown") continue;
+				let t = `${e.entity_id}|${e.state}`, n = y.get(t);
+				n ? e.when < n.when ? (v.add(n), y.set(t, e)) : v.add(e) : y.set(t, e);
+			}
+			let ne = p.filter((e) => !v.has(e)).filter((e) => {
+				let t = e.when * 1e3;
+				return t >= s && t <= r + lf;
+			}).filter((t) => tf(t, n, i, e) ? !0 : G(n) && te(t) && tf(t, n, i, e, !0) ? (_.add(ld(t)), !0) : !1).filter((e) => !ee.has(ld(e))).filter((e) => !((e) => (n.activity ?? Y.activity) === "meaningful" ? e.domain === "homeassistant" ? e.message === "stopped" && m.some((t) => t >= e.when && t - e.when <= 900) : si(e) || te(e) || e.entity_id && h.has(e.entity_id) || di.has(e.domain ?? e.entity_id?.split(".")[0] ?? "") ? !1 : m.some((t) => e.when >= t - 30 && e.when <= t + 180) : !1)(e)).filter((e) => !function(e, t) {
+				if (!t || !e.entity_id || !t.vacuums.has(e.entity_id)) return !1;
+				let n = ec[e.state ?? ""];
+				return n ? t.items.some((t) => t.entityId === e.entity_id && t.phase === n && Math.abs(t.when - e.when * 1e3) <= 6e5) : !1;
+			}(e, f)).sort((e, t) => t.when - e.when), b = n.automation_runs ?? Y.automation_runs, x = function(e, t) {
+				let n = /* @__PURE__ */ new Map(), r = [];
+				for (let t of e) {
+					if (t.rich || !t.entityId) continue;
+					let e = `${t.domain}|${t.verb}|${t.tone}`, i = n.get(e);
+					if (i && i.oldest - t.when <= 1e4) i.members.push(t), i.oldest = t.when;
+					else {
+						let i = {
+							members: [t],
+							oldest: t.when
+						};
+						n.set(e, i), r.push(i);
+					}
+				}
+				let i = /* @__PURE__ */ new Map();
+				for (let { members: e } of r) {
+					let n = new Set(e.map((e) => e.entityId));
+					if (n.size < 3) continue;
+					let r = e[0], a = [...new Set(e.map((e) => e.name))], o = a.slice(0, 6).join(", ");
+					i.set(r, {
+						...r,
+						key: `burst|${r.key}`,
+						entityId: void 0,
+						name: `${n.size} ${sc(r.domain, t)}`,
+						verb: ia(r.verb, t),
+						details: [a.length > 6 ? K("{shown} and {more} more", t, {
+							shown: o,
+							more: a.length - 6
+						}) : o],
+						cause: e.every((e) => cc(e, r)) ? r.cause : void 0,
+						count: 1,
+						stateValue: void 0,
+						rich: !0
+					});
+					for (let t of e.slice(1)) i.set(t, null);
+				}
+				return i.size === 0 ? e : e.flatMap((e) => {
+					if (!i.has(e)) return [e];
+					let t = i.get(e);
+					return t ? [t] : [];
+				});
+			}(oc(function(e, t, n) {
+				return G(n) ? lc(e, t, W(n, e)) : t;
+			}(e, function(e, t, n) {
+				if (!G(n)) return t;
+				let r = W(n, e);
+				for (let n of t) {
+					if (n.domain !== "person" || !n.entityId) continue;
+					let r = e.states[n.entityId]?.attributes.device_trackers;
+					if (!Array.isArray(r)) continue;
+					let i = t.find((e) => e.domain === "device_tracker" && e.entityId && r.includes(e.entityId) && e.verb === n.verb && Math.abs(e.when - n.when) <= na);
+					i && !n.cause?.actor && (n.cause = {
+						trigger: `device ${i.name}`,
+						triggerEntityId: i.entityId
+					});
+				}
+				return t.filter((e) => !(e.domain === "device_tracker" && !(e.entityId && r.has(e.entityId))));
+			}(e, af(es(e, [...ne.map((t) => {
+				let r = function(e, t, n) {
+					let r = ef(t), i = t.entity_id ? e.states[t.entity_id] : void 0, a = t.name ?? i?.attributes.friendly_name ?? t.entity_id ?? "Home Assistant", o, s = "neutral", c = function(e, t) {
+						let n = t.context_event_type;
+						if (n === "automation_triggered" || n === "script_started") return {
+							actor: {
+								kind: n === "automation_triggered" ? "automation" : "script",
+								name: ro(e, t.context_entity_id, t.context_name ?? t.context_entity_id_name),
+								entityId: t.context_entity_id
+							},
+							trigger: function(e, t) {
+								let n = t.context_source;
+								return !n && t.context_message?.startsWith("triggered by ") && (n = t.context_message.slice(13)), n ? no(eo(e, n), e.locale?.language) : void 0;
+							}(e, t),
+							triggerEntityId: to(function(e) {
+								if (e.context_source) return e.context_source;
+								if (e.context_message?.startsWith("triggered by ")) return e.context_message.slice(13);
+							}(t))
+						};
+						if (t.context_user_id) {
+							let n = function(e, t) {
+								let n = function(e, t) {
+									for (let [n, r] of Object.entries(e.states)) if (n.startsWith("person.") && r.attributes.user_id === t) return {
+										entityId: n,
+										name: r.attributes.friendly_name ?? n,
+										picture: r.attributes.entity_picture
+									};
+								}(e, t);
+								return n ? {
+									kind: "user",
+									name: n.name,
+									entityId: n.entityId,
+									picture: n.picture
+								} : e.user && e.user.id === t ? {
+									kind: "user",
+									name: e.user.name
+								} : {
+									kind: "user",
+									name: K("A user", e.locale?.language)
+								};
+							}(e, t.context_user_id);
+							return t.context_domain && t.context_service && (n.detail = `${t.context_domain}.${t.context_service}`), { actor: n };
+						}
+						if (n === "call_service" && t.context_domain && t.context_service) {
+							let n = `${t.context_domain}.${t.context_service}`;
+							return t.context_domain === "scene" ? { actor: {
+								kind: "scene",
+								name: K("A scene", e.locale?.language),
+								detail: n
+							} } : { actor: {
+								kind: "service",
+								name: n,
+								detail: n
+							} };
+						}
+						if (n === "logbook_entry" && t.context_name) return { actor: {
+							kind: "other",
+							name: t.context_name
+						} };
+						if (t.context_entity_id) return { actor: {
+							kind: "entity",
+							name: ro(e, t.context_entity_id, t.context_entity_id_name),
+							entityId: t.context_entity_id,
+							detail: t.context_message
+						} };
+						if (t.context_name) return { actor: {
+							kind: "other",
+							name: t.context_name
+						} };
+					}(e, t);
+					if (t.state !== void 0 && t.message === void 0) ({verb: o, tone: s} = function(e, t, n, r, i) {
+						let a = e.locale?.language;
+						if (r === "unavailable") return {
+							verb: K("became unavailable", a),
+							tone: "unavailable"
+						};
+						if (r === "unknown") return {
+							verb: K("became unknown", a),
+							tone: "neutral"
+						};
+						let o = (n ? e.states[n] : void 0)?.attributes.device_class;
+						if (t === "event") return (
+						// src/state-message.ts
+						function(e, t, n) {
+							if (t) {
+								let e = od[t];
+								if (e) return {
+									verb: K(e[0], n),
+									tone: e[1]
+								};
+								let r = t.replace(/_/g, " ");
+								return {
+									verb: K("reported {text}", n, { text: r }),
+									tone: /(error|fail)/i.test(r) ? "alert" : "active"
+								};
+							}
+							return {
+								verb: K((e ? sd[e] : void 0) ?? "detected an event", n),
+								tone: "active"
+							};
+						})(o, i, a);
+						if (id.has(t)) return r === "home" ? {
+							verb: K("arrived home", a),
+							tone: "active"
+						} : r === "not_home" ? {
+							verb: K("left home", a),
+							tone: "inactive"
+						} : {
+							verb: K("arrived at {zone}", a, { zone: function(e, t) {
+								return Object.values(e.states).find((e) => e.entity_id.startsWith("zone.") && (e.attributes.friendly_name ?? "").toLowerCase() === t.toLowerCase())?.attributes.friendly_name ?? ed(t);
+							}(e, r) }),
+							tone: "active"
+						};
+						if (t === "binary_sensor" && o && td[o]) {
+							let [e, t, n, i] = td[o];
+							if (r === "on") return {
+								verb: K(e, a),
+								tone: n ?? "active"
+							};
+							if (r === "off") return {
+								verb: K(t, a),
+								tone: i ?? "inactive"
+							};
+						}
+						let s = nd[t]?.[r];
+						if (s) return {
+							verb: K(s[0], a),
+							tone: s[1]
+						};
+						if (ad.has(t)) return {
+							verb: K("was pressed", a),
+							tone: "active"
+						};
+						if (t === "scene") return {
+							verb: K("was activated", a),
+							tone: "active"
+						};
+						if (t === "climate" && r === "off") return {
+							verb: K("was turned off", a),
+							tone: "inactive"
+						};
+						if (rd.has(t) || r === "on" || r === "off") {
+							if (r === "on") return {
+								verb: K("was turned on", a),
+								tone: "active"
+							};
+							if (r === "off") return {
+								verb: K("was turned off", a),
+								tone: "inactive"
+							};
+						}
+						return {
+							verb: K("changed to {value}", a, { value: ic(n ? function(e, t, n) {
+								let r = e.states[t];
+								if (r && e.formatEntityState) try {
+									let t = e.formatEntityState({
+										...r,
+										state: n
+									}, n);
+									if (t) return t;
+								} catch {}
+								let i = r?.attributes.unit_of_measurement;
+								return n !== "" && !Number.isNaN(Number(n)) ? i ? `${n} ${i}` : n : ed(n);
+							}(e, n, r) : ed(r), 80) }),
+							tone: "neutral"
+						};
+					}(e, r, t.entity_id, t.state, t.attributes?.event_type));
+					else {
+						let n = t.message ?? "did something";
+						if (n.match(/^triggered(?: by (.+))?$/)) {
+							o = K("was triggered", e.locale?.language), s = "active";
+							let r = function(e, t) {
+								let n = t.source ?? (t.message?.startsWith("triggered by ") ? t.message.slice(13) : void 0);
+								return n ? no(eo(e, n), e.locale?.language) : void 0;
+							}(e, t);
+							if (r) {
+								let e = t.source ?? n.replace(/^triggered by /, "");
+								c = {
+									...c,
+									trigger: r,
+									triggerEntityId: to(e)
+								};
+							}
+						} else o = n, s = /(error|fail)/i.test(n) ? "alert" : "neutral";
+					}
+					let l = c?.actor;
+					l && !l.icon && (l.icon = so[l.kind]);
+					let u = r === "person", d = u ? i?.attributes.entity_picture : void 0, f = n.state_color ?? Y.state_color;
+					return {
+						key: ld(t),
+						when: t.when * 1e3,
+						entityId: t.entity_id,
+						domain: r,
+						name: a,
+						verb: o,
+						tone: s,
+						icon: (
+						// src/appearance.ts
+						function(e, t) {
+							return t || (e === "homeassistant" ? "mdi:home-assistant" : oo);
+						})(r, t.icon),
+						stateValue: t.state,
+						picture: d,
+						isPerson: u,
+						isRun: oi(t),
+						cause: c,
+						count: 1,
+						accent: J(r, i?.attributes.device_class, t.state, s, f)
+					};
+				}(e, t, n);
+				return _.has(r.key) && (r.soft = !0), r;
+			}), ...d], b, n.state_color ?? Y.state_color, n.show_actions === !1 ? void 0 : o, h).sort((e, t) => t.when - e.when), b !== "all", h).filter((e) => !e.soft), n), n), n.chatty ?? Y.chatty, h, u, function(e) {
+				return ud(e.chatty_gap_minutes, X.chattyGap, Y.chatty_gap_minutes);
+			}(n), function(e) {
+				return ud(e.chatty_min_events, X.chattyMinEvents, Y.chatty_min_events);
+			}(n)), u), S = function(e, t) {
+				let n = t.colors;
+				if (!n?.length) return e;
+				for (let t of e) {
+					let e = tl(n, t.entityId, t.domain);
+					e && (t.accent = e);
+					for (let e of t.effects ?? []) {
+						let t = tl(n, e.entityId, e.domain);
+						t && (e.accent = t);
+					}
+				}
+				return e;
+			}((G(n) ? function(e, t) {
+				let n = e.locale?.language, r = /* @__PURE__ */ new Map();
+				for (let e of t) {
+					let t = e.cause?.actor;
+					if (!t?.entityId || t.kind !== "automation" && t.kind !== "script" || e.effects) continue;
+					let n = t.entityId, i = r.get(n);
+					i ? i.push(e) : r.set(n, [e]);
+				}
+				let i = /* @__PURE__ */ new Set(), a = [], o = t.filter((e) => !e.rich && e.cause?.actor?.kind === "service");
+				for (let [, e] of r) {
+					let r = [...e].sort((e, t) => e.when - t.when), s = [];
+					for (let e of r) {
+						let t = s[s.length - 1];
+						t && e.when - t[t.length - 1].when <= dl ? t.push(e) : s.push([e]);
+					}
+					for (let e of ul(s)) {
+						e.sort((e, t) => e.when - t.when);
+						let r = e.find((e) => e.cause?.source)?.cause?.source, s = e.filter((e) => ol(e, n)), c = e.filter((e) => !s.includes(e));
+						if (c.length === 0) continue;
+						let l = c.some((e) => e.cause?.by);
+						if (c.length < 2 && r?.cause?.actor?.kind !== "user" && !r?.soft && !l) continue;
+						e.splice(0, e.length, ...c);
+						for (let t of o) !i.has(t) && !e.includes(t) && t.when >= e[0].when - eu && t.when <= e[e.length - 1].when + tu && e.push(t);
+						e.sort((e, t) => e.when - t.when);
+						let u = e[0], d = al(e), f = cl([...e, ...sl(s, n)].sort((e, t) => e.when - t.when).map(il)), p;
+						if (r) p = {
+							...r,
+							soft: void 0,
+							key: `group|${r.key}|${u.key}`,
+							effects: f,
+							via: d,
+							count: 1,
+							rich: !0
+						};
+						else {
+							let t = d[0], r = t.kind === "script" ? "script" : "automation";
+							p = {
+								key: `group|${u.key}`,
+								when: u.when,
+								entityId: t.entityId,
+								domain: r,
+								name: t.name,
+								verb: K("ran", n),
+								tone: "active",
+								icon: so[r],
+								isPerson: !1,
+								isRun: !1,
+								count: 1,
+								rich: !0,
+								cause: ll(e),
+								effects: f,
+								accent: J(r, void 0, "on", "active", !0)
+							};
+						}
+						for (let t of [...e, ...s]) i.add(t);
+						if (!r) for (let r of t) ol(r, n) && r.entityId === p.entityId && r.when >= u.when - nu && r.when <= e[e.length - 1].when + nu && i.add(r);
+						a.push(p);
+					}
+				}
+				return function(e, t) {
+					let n = e.filter((e) => ol(e, t));
+					if (!n.length) return e;
+					let r = n.filter((e) => e.verb === K("was turned on", t)), i = /* @__PURE__ */ new Set();
+					return e.map((e) => {
+						if (!n.includes(e)) return e;
+						let a = e.entityId ?? e.name;
+						return e.verb === K("was turned on", t) ? {
+							...e,
+							verb: K("ran", t),
+							stateValue: void 0,
+							tone: "active"
+						} : (r.some((t) => (t.entityId ?? t.name) === a && t.when <= e.when) && i.add(e), e);
+					}).filter((e) => !i.has(e));
+				}(i.size ? [...t.filter((e) => !i.has(e)), ...a] : t, n);
+			}(e, x) : x).sort((e, t) => t.when - e.when), n), C = [], w = 0;
+			for (let e of S) {
+				let t = C[C.length - 1];
+				l && t && !e.rich && !t.rich && e.entityId && t.entityId === e.entityId && t.verb === e.verb && rf(t) === rf(e) && w - e.when <= cf ? t.count += 1 : C.push(e), w = e.when;
+			}
+			let T = function(e, t, n) {
+				if (!(n.group_device_actions ?? Y.group_device_actions)) return t;
+				let r = function(e) {
+					return ud(e.group_window_minutes, X.groupWindow, Y.group_window_minutes);
+				}(n) * 6e4, i = W(n, e);
+				function a(t) {
+					if (t.rich || !t.entityId || i.has(t.entityId)) return;
+					let n = e.entities?.[t.entityId];
+					if (n) return n.device_id ? `device|${n.device_id}` : n.device_id === null ? `entity|${t.entityId}` : void 0;
+				}
+				let o = /* @__PURE__ */ new Map(), s = [];
+				for (let e of t) {
+					let t = a(e);
+					if (!t) continue;
+					let n = o.get(t);
+					if (n && n.oldest - e.when <= r) n.members.push(e), n.oldest = e.when;
+					else {
+						let n = {
+							members: [e],
+							oldest: e.when
+						};
+						o.set(t, n), s.push(n);
+					}
+				}
+				let c = /* @__PURE__ */ new Map();
+				for (let { members: t } of s) {
+					let n = Math.max(...t.map((t) => of(t, e)));
+					if (t.length < n) continue;
+					let [r, ...i] = t;
+					c.set(r, {
+						...r,
+						key: `devgroup|${r.key}`,
+						group: [...i].reverse(),
+						groupCount: t.length
+					});
+					for (let e of i) c.set(e, null);
+				}
+				return c.size === 0 ? t : t.flatMap((e) => {
+					if (!c.has(e)) return [e];
+					let t = c.get(e);
+					return t ? [t] : [];
+				});
+			}(e, C, n).slice(0, c);
+			(n.order ?? Y.order) === "oldest_first" && T.reverse();
+			let E = [];
+			for (let t of T) {
+				let n = ou(t.when), i = E[E.length - 1];
+				i && i.key === n || (i = {
+					key: n,
+					label: lu(t.when, r, e),
+					items: []
+				}, E.push(i)), i.items.push(t);
+			}
+			return E;
+		}(this._hass, [...this._entries.values(), ...this._soft.values()], this._config, this._now, this._allowed, this._extraItems(), this._resolveRun);
 		this._groups = e;
 	}
 	_extraItems() {
 		let e = this._hass, t = this._config, n = /* @__PURE__ */ new Set(), r = [];
-		if (e && t) for (let i of this._vacuums.values()) (i.log.length || i.runs.length) && (n.add(i.entityId), r.push(...Wt(e, i, t)));
+		if (e && t) for (let i of this._vacuums.values()) (i.log.length || i.runs.length) && (n.add(i.entityId), r.push(...us(e, i, t)));
 		return {
 			items: r,
 			vacuums: n
@@ -3555,19 +3748,19 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 	}
 	render() {
 		let e = this._config;
-		if (!e) return F;
+		if (!e) return L;
 		let t = this._groups.reduce((e, t) => e + t.items.length, 0), n = this._groups[this._groups.length - 1], r = n?.items[n.items.length - 1]?.key;
-		return N`
+		return F`
       <ha-card
-        class=${V({
+        class=${H({
 			compact: e.compact ?? Y.compact,
 			"has-header": !!e.title
 		})}
-        style=${Qe({ "--wh-max-height": e.max_height ? `${e.max_height}px` : "" })}
+        style=${ii({ "--wh-max-height": e.max_height ? `${e.max_height}px` : "" })}
       >
-        ${e.title ? N`<h1 class="card-header">${e.title}</h1>` : F}
+        ${e.title ? F`<h1 class="card-header">${e.title}</h1>` : L}
         <div class="scroll">
-          ${this._error ? N`<ha-alert alert-type="error">${this._error}</ha-alert>` : this._loading && t === 0 ? N`<div class="state">Loading…</div>` : t === 0 ? this._renderEmpty(e) : N`<ol>
+          ${this._error ? F`<ha-alert alert-type="error">${this._error}</ha-alert>` : this._loading && t === 0 ? F`<div class="state">${K("Loading…", this._hass?.locale?.language)}</div>` : t === 0 ? this._renderEmpty(e) : F`<ol>
                       ${this._groups.map((t) => this._renderGroup(t, e, r))}
                     </ol>`}
         </div>
@@ -3575,70 +3768,75 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
     `;
 	}
 	_renderEmpty(e) {
-		let t = rr(e), n = t % 24 == 0 && t > 24 ? `${t / 24} days` : t === 1 ? "hour" : `${t} hours`, r = t === 1 ? "No activity in the last hour" : `No activity in the last ${n}`;
-		return N`<div class="state">
+		let t = dd(e), n = this._hass?.locale?.language, r = t === 1 ? K("No activity in the last hour", n) : t % 24 == 0 && t > 24 ? K("No activity in the last {n} days", n, { n: t / 24 }) : K("No activity in the last {n} hours", n, { n: t });
+		return F`<div class="state">
       <ha-icon icon="mdi:timeline-clock-outline"></ha-icon>${r}
     </div>`;
 	}
 	_renderGroup(e, t, n) {
 		let r = t.show_day_headers ?? Y.show_day_headers;
-		return N`
-      ${r ? N`<li class="day" role="presentation">${e.label}</li>` : F}
+		return F`
+      ${r ? F`<li class="day" role="presentation">${e.label}</li>` : L}
       ${e.items.map((e) => this._renderItem(e, t, e.key === n))}
     `;
 	}
 	_renderIcon(e) {
 		let t = e.entityId && !e.fixedIcon ? this._hass?.states[e.entityId] : void 0;
-		return N`<span class="glyph"
-      >${t ? N`<ha-state-icon
+		return F`<span class="glyph"
+      >${t ? F`<ha-state-icon
               .hass=${this._hass}
               .stateObj=${t}
               .stateValue=${e.stateValue}
-            ></ha-state-icon>` : N`<ha-icon .icon=${e.icon}></ha-icon>`}</span
+            ></ha-state-icon>` : F`<ha-icon .icon=${e.icon}></ha-icon>`}</span
     >`;
 	}
 	_renderItem(e, t, n) {
 		let r = t.show_avatars ?? Y.show_avatars, i = t.show_cause ?? Y.show_cause, a = !!e.entityId && (t.tap_action ?? Y.tap_action) !== "none", o = r && e.picture, s = !!e.groupCount && e.groupCount > 1;
-		return N`
-      <li class=${V({
+		return F`
+      <li class=${H({
 			item: !0,
 			last: n
 		})}>
         <div class="rail">
           <div
-            class=${V({
+            class=${H({
 			node: !0,
 			photo: !!o,
 			grouped: s
 		})}
-            style=${Qe({ "--accent": e.accent })}
+            style=${ii({ "--accent": e.accent })}
           >
-            ${o ? N`<img class="photo-img" src=${e.picture} alt="" loading="lazy" />` : this._renderIcon(e)}
+            ${o ? F`<img class="photo-img" src=${e.picture} alt="" loading="lazy" />` : this._renderIcon(e)}
           </div>
           <div class="line"></div>
         </div>
         <div
-          class=${V({
+          class=${H({
 			row: !0,
 			clickable: a
 		})}
-          style=${Qe({ "--accent": e.accent })}
+          style=${ii({ "--accent": e.accent })}
           role=${a ? "button" : "text"}
           tabindex=${a ? "0" : "-1"}
-          aria-label=${br(e)}
+          aria-label=${function(e, t) {
+			let n = e.text ?? `${e.name} ${e.verb}`;
+			e.count > 1 && (n += ` ${K("{count} times", t, { count: e.count })}`);
+			let r = e.cause;
+			return r?.actor && (n += ` ${K("by", t)} ${r.actor.name}`), r?.trigger && (n += `, ${K("triggered by", t)} ${r.trigger}`), e.details?.length && (n += ` (${e.details.join(", ")})`), e.effects?.length && (n += `. ${e.effects.map((e) => `${e.name} ${e.verb}`).join(". ")}`), n;
+		}(e, this._hass?.locale?.language)}
           @click=${() => this._onRowClick(e)}
           @keydown=${(t) => this._onRowKey(t, e)}
         >
           <div class="body">
             <div class="primary">
-              ${e.text ? e.text : N`<span class="subject">${e.name}</span> ${e.verb}`}
-              ${e.count > 1 ? N`<span class="count">×${e.count}</span>` : F}
+              ${e.text ? e.text : F`<span class="subject">${e.name}</span> ${e.verb}`}
+              ${e.count > 1 ? F`<span class="count">×${e.count}</span>` : L}
             </div>
-            ${e.details?.length ? N`<div class="secondary">${e.details.join(" · ")}</div>` : F}
-            ${i ? this._renderCause(e, r) : F}
-            ${i ? this._renderVia(e) : F} ${this._renderEffects(e)}
-            ${s ? this._renderGroupCaption(e, t) : F}
-            ${s && this._expandedGroups.has(e.key) ? this._renderGroupMembers(e) : F}
+            ${e.details?.length ? F`<div class="secondary">${e.details.join(" · ")}</div>` : L}
+            ${i ? this._renderCause(e, r) : L}
+            ${i ? this._renderVia(e) : L} ${this._renderEffects(e)}
+            ${s ? this._renderGroupCaption(e, t) : L}
+            ${s && this._expandedGroups.has(e.key) ? this._renderGroupMembers(e) : L}
           </div>
           ${this._renderTime(e, t)}
         </div>
@@ -3646,21 +3844,21 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
     `;
 	}
 	_renderAvatar(e) {
-		return e.picture ? N`<img class="avatar" src=${e.picture} alt="" loading="lazy" />` : N`<span class="avatar initial">${e.name.charAt(0).toUpperCase()}</span>`;
+		return e.picture ? F`<img class="avatar" src=${e.picture} alt="" loading="lazy" />` : F`<span class="avatar initial">${e.name.charAt(0).toUpperCase()}</span>`;
 	}
 	_renderCause(e, t) {
 		let n = e.cause;
-		if (!n || !n.actor && !n.trigger) return F;
-		let r = n.by ?? n.actor, i = n.by ? n.actor : void 0, a = !!r?.entityId && (this._config?.tap_action ?? Y.tap_action) !== "none";
-		return N`
+		if (!n || !n.actor && !n.trigger) return L;
+		let r = n.by ?? n.actor, i = n.by ? n.actor : void 0, a = this._hass?.locale?.language, o = !!r?.entityId && (this._config?.tap_action ?? Y.tap_action) !== "none";
+		return F`
       <div class="secondary">
-        ${r ? N`by${t && r.kind === "user" ? this._renderAvatar(r) : F}
-              ${a ? this._actorLink(r) : N`<span title=${r.detail ?? r.name}>${r.name}</span>`}` : F}${i ? N`, via ${this._actorLink(i)}` : F}${r && n.trigger ? ", " : F}${n.trigger ? N`${r ? "triggered by" : "by"} ${n.trigger}` : F}
+        ${r ? F`${K("by", a)}${t && r.kind === "user" ? this._renderAvatar(r) : L}
+              ${o ? this._actorLink(r) : F`<span title=${r.detail ?? r.name}>${r.name}</span>`}` : L}${i ? F`, ${K("via", a)} ${this._actorLink(i)}` : L}${r && n.trigger ? ", " : L}${n.trigger ? F`${K(r ? "triggered by" : "by", a)} ${n.trigger}` : L}
       </div>
     `;
 	}
 	_actorLink(e) {
-		return N`<span
+		return F`<span
       class="link"
       role="button"
       tabindex="0"
@@ -3675,11 +3873,11 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
     >`;
 	}
 	_renderVia(e) {
-		if (!e.via?.length) return F;
+		if (!e.via?.length) return L;
 		let t = (this._config?.tap_action ?? Y.tap_action) !== "none";
-		return N`<div class="secondary">
-      via
-      ${e.via.map((e, n) => N`${n ? ", " : F}${e.entityId && t ? this._actorLink(e) : e.name}`)}
+		return F`<div class="secondary">
+      ${K("via", this._hass?.locale?.language)}
+      ${e.via.map((e, n) => F`${n ? ", " : L}${e.entityId && t ? this._actorLink(e) : e.name}`)}
     </div>`;
 	}
 	_renderGroupCaption(e, t) {
@@ -3687,7 +3885,7 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 			count: e.groupCount,
 			minutes: n
 		}), i = this._expandedGroups.has(e.key);
-		return N`
+		return F`
       <div
         class="secondary group-caption"
         role="button"
@@ -3705,11 +3903,11 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 	}
 	_renderGroupMembers(e) {
 		let t = (this._config?.tap_action ?? Y.tap_action) !== "none";
-		return N`<ul class="group-members">
+		return F`<ul class="group-members">
       ${e.group?.map((e) => {
 			let n = e.entityId && !e.fixedIcon ? this._hass?.states[e.entityId] : void 0, r = t && !!e.entityId;
-			return N`<li
-          class=${V({
+			return F`<li
+          class=${H({
 				"group-member": !0,
 				clickable: r
 			})}
@@ -3723,30 +3921,30 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 			}}
         >
           <span class="gm-icon"
-            >${n ? N`<ha-state-icon
+            >${n ? F`<ha-state-icon
                     .hass=${this._hass}
                     .stateObj=${n}
                     .stateValue=${e.stateValue}
-                  ></ha-state-icon>` : N`<ha-icon .icon=${e.icon}></ha-icon>`}</span
+                  ></ha-state-icon>` : F`<ha-icon .icon=${e.icon}></ha-icon>`}</span
           >
           <span class="gm-text"><span class="gm-name">${e.name}</span> ${e.verb}</span>
-          <span class="gm-time">${Ln(e.when, this._hass)}</span>
+          <span class="gm-time">${su(e.when, this._hass)}</span>
         </li>`;
 		})}
     </ul>`;
 	}
 	_renderEffects(e) {
-		if (!e.effects?.length) return F;
+		if (!e.effects?.length) return L;
 		let t = (this._config?.tap_action ?? Y.tap_action) !== "none";
-		return N`<ul class="effects">
+		return F`<ul class="effects">
       ${e.effects.map((e) => {
 			let n = e.entityId && !e.fixedIcon ? this._hass?.states[e.entityId] : void 0, r = t && !!e.entityId;
-			return N`<li
-          class=${V({
+			return F`<li
+          class=${H({
 				effect: !0,
 				clickable: r
 			})}
-          style=${Qe({ "--accent": e.accent })}
+          style=${ii({ "--accent": e.accent })}
           role=${r ? "button" : "text"}
           tabindex=${r ? "0" : "-1"}
           @click=${(t) => {
@@ -3757,33 +3955,49 @@ var Zr, Qr = 6e4, $ = (Zr = class extends z {
 			}}
         >
           <span class="e-icon"
-            >${n ? N`<ha-state-icon
+            >${n ? F`<ha-state-icon
                     .hass=${this._hass}
                     .stateObj=${n}
                     .stateValue=${e.stateValue}
-                  ></ha-state-icon>` : N`<ha-icon .icon=${e.icon}></ha-icon>`}</span
+                  ></ha-state-icon>` : F`<ha-icon .icon=${e.icon}></ha-icon>`}</span
           >
           <span class="e-text"
-            ><span class="e-name">${e.name}</span> ${e.verb}${e.count && e.count > 1 ? N`<span class="e-count"> ×${e.count}</span>` : F}${e.details?.length ? N`<span class="e-details"> · ${e.details.join(" · ")}</span>` : F}</span
+            ><span class="e-name">${e.name}</span> ${e.verb}${e.count && e.count > 1 ? F`<span class="e-count"> ×${e.count}</span>` : L}${e.details?.length ? F`<span class="e-details"> · ${e.details.join(" · ")}</span>` : L}</span
           >
         </li>`;
 		})}
     </ul>`;
 	}
 	_renderTime(e, t) {
-		let n = t.time_display ?? Y.time_display, r = Ln(e.when, this._hass), i = Bn(e.when, this._now, this._hass);
-		return N`
-      <div class="time" title=${Rn(e.when, this._hass)}>
-        ${n === "relative" ? F : N`<span class="abs">${r}</span>`}
-        ${n === "absolute" ? F : N`<span class="rel">${i}</span>`}
+		let n = t.time_display ?? Y.time_display, r = su(e.when, this._hass), i = function(e, t, n) {
+			let r = Math.max(0, Math.round((t - e) / 1e3)), i = iu(n);
+			if (r < 45) return K("just now", i);
+			let a = Math.round(r / 60);
+			if (a < 60) return cu(i).format(-a, "minute");
+			let o = Math.round(a / 60);
+			if (o < 24) return cu(i).format(-o, "hour");
+			let s = Math.round(o / 24);
+			return cu(i).format(-s, "day");
+		}(e.when, this._now, this._hass);
+		return F`
+      <div class="time" title=${function(e, t) {
+			return `${new Intl.DateTimeFormat(iu(t), {
+				weekday: "short",
+				year: "numeric",
+				month: "short",
+				day: "numeric"
+			}).format(e)}, ${su(e, t, !0)}`;
+		}(e.when, this._hass)}>
+        ${n === "relative" ? L : F`<span class="abs">${r}</span>`}
+        ${n === "absolute" ? L : F`<span class="rel">${i}</span>`}
       </div>
     `;
 	}
-}, Zr.styles = zr, Zr);
-Z([B()], $.prototype, "_config", void 0), Z([B()], $.prototype, "_groups", void 0), Z([B()], $.prototype, "_loading", void 0), Z([B()], $.prototype, "_error", void 0), Z([B()], $.prototype, "_now", void 0), Z([B()], $.prototype, "_expandedGroups", void 0), $ = Z([Pe("what-happened-card")], $), window.customCards = window.customCards || [], window.customCards.push({
+}, um.styles = up, um);
+Z([B()], $.prototype, "_config", void 0), Z([B()], $.prototype, "_groups", void 0), Z([B()], $.prototype, "_loading", void 0), Z([B()], $.prototype, "_error", void 0), Z([B()], $.prototype, "_now", void 0), Z([B()], $.prototype, "_expandedGroups", void 0), $ = Z([dn("what-happened-card")], $), window.customCards = window.customCards || [], window.customCards.push({
 	type: "what-happened-card",
 	name: "What Happened",
 	description: "A live timeline that explains what happened, when, why and who or what caused it.",
 	preview: !0,
 	documentationURL: "https://github.com/jan-tdy/ha-what-happened-card"
-}), console.info("%c WHAT-HAPPENED-CARD %c v0.1.0 ", "color:#fff;background:#03a9f4;font-weight:600;border-radius:3px 0 0 3px;padding:2px 4px", "color:#03a9f4;background:#fff;border:1px solid #03a9f4;border-radius:0 3px 3px 0;padding:1px 4px");
+}), console.info("%c WHAT-HAPPENED-CARD %c v0.2.0 ", "color:#fff;background:#03a9f4;font-weight:600;border-radius:3px 0 0 3px;padding:2px 4px", "color:#03a9f4;background:#fff;border:1px solid #03a9f4;border-radius:0 3px 3px 0;padding:1px 4px");
