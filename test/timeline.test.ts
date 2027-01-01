@@ -197,6 +197,36 @@ describe("group_device_actions", () => {
     expect(items.find((i) => i.name === "Kitchen light")?.groupCount).toBeUndefined();
   });
 
+  it("applies max_entries to the grouped entries, not to the raw rows", () => {
+    const sensors = [
+      ["sensor.laptop_cpu", "Laptop CPU"],
+      ["sensor.laptop_battery", "Laptop battery"],
+      ["binary_sensor.laptop_active", "Laptop active"],
+    ];
+    // 10 clusters of 3 rows each (30 raw rows -> 10 grouped entries), 10 minutes apart...
+    const clustered = Array.from({ length: 10 }, (_, i) =>
+      sensors.map(([entity_id, name], j) =>
+        entry({ ago: 100 + i * 600 + j * 10, entity_id, name, state: `${i}-${j}` }),
+      ),
+    ).flat();
+    // ...plus 40 older single-entity events that must not be needed to fill the cap.
+    const older = Array.from({ length: 40 }, (_, i) =>
+      entry({
+        ago: 7000 + i * 600,
+        entity_id: "light.kitchen",
+        name: "Kitchen light",
+        state: i % 2 ? "on" : "off",
+      }),
+    );
+    const items = build([...clustered, ...older], {
+      max_entries: 10,
+      hours_to_show: 24,
+      chatty: "show",
+    });
+    expect(items).toHaveLength(10);
+    expect(items.every((i) => i.groupCount === 3)).toBe(true);
+  });
+
   it("does not group entries outside the time window", () => {
     const far = entry({
       ago: 100 + 4 * 60, // 4 minutes before cpu: outside the default 3 minute window

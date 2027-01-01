@@ -590,9 +590,11 @@ export function buildTimeline(
     }
     items.push(item);
     oldestOfLast = item.when;
-    if (items.length > maxEntries) break;
   }
 
+  // The cap applies to what is rendered, so it is only cut after device actions are folded:
+  // stopping the collection early would leave a chatty device's rows to shrink to far fewer
+  // entries than `max_entries`, and could fold a cluster that straddles the cut only partly.
   const grouped = groupDeviceActions(hass, items, config);
   const limited = grouped.slice(0, maxEntries);
   if ((config.order ?? DEFAULTS.order) === "oldest_first") limited.reverse();
